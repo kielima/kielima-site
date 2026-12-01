@@ -2324,34 +2324,24 @@ html.ficha-medir .ficha-sec {
 .a4-kpis {
   margin-bottom: 20px;
 }
-.a4-chart {
+.a4-zsel {
+  margin-top: 20px;
+}
+.a4-plot3d {
   width: 100%;
-  height: auto;
-  display: block;
-}
-.a4-chart text {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  fill: var(--ink-50);
-}
-.a4-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
+  height: 520px;
   margin-top: 8px;
+}
+@media (max-width: 720px) {
+  .a4-plot3d { height: 380px; }
+}
+.a4-plot-msg {
+  margin: 4px 0 0;
   font-family: var(--mono);
   font-size: 11px;
   color: var(--ink-50);
 }
-.a4-legend span::before {
-  content: '';
-  display: inline-block;
-  width: 14px;
-  height: 2px;
-  margin-right: 6px;
-  vertical-align: middle;
-  background: currentColor;
-}
+.a4-plot-msg:empty { display: none; }
 
 .a4-ic {
   display: block;
