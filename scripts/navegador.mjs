@@ -549,7 +549,7 @@ const navegador = await chromium.launch({
   const cv = await abrir(navegador, '/cv/');
   await conferirIdiomas(cv, {
     '#cv-research li': 4,
-    '#cv-pubs li': 2,
+    '#cv-pubs li': 3,
     '#cv-education li': 3,
     '#cv-experience li': 3,
     '#cv-languages li': 3,

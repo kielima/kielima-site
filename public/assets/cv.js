@@ -34,12 +34,14 @@
 
       pubsLabel: 'PUBLICAÇÕES',
       publications: [
+        { cite: 'LIMA, K. T.; JACINTHO, A. E. P. G. A.; PIMENTEL, L. L.; FORTI, N. C. S. Associações sobre o concreto e a desmaterialização da construção civil.', venue: 'XI SPInfra e 1º ELAHIS — UFSCar, São Carlos', year: '2026', status: 'Publicado', url: 'https://www.even3.com.br/anais/xi-simposio-nacional-sistemas-infraestrutura-urbana/1678997-associacoes-sobre-o-concreto-e-a-desmaterializacao-da-construcao-civil/', urlLabel: 'Anais · ISBN 978-65-272-2840-0' },
         { cite: 'JACINTHO, A. E. P. G. A.; LIMA, K. T.; SANTOS, L. G.; FORTI, N. C. S.; PIMENTEL, L. L. Comparison of CO₂ Emission of Concretes with Recycled Aggregates and UHPC.', venue: 'fib Congress 2026 — Lisboa, Portugal', year: '2026', status: 'Publicado' },
         { cite: 'LIMA, K. T.; JACINTHO, A. E. P. G. A.; PIMENTEL, L. L.; FORTI, N. C. S. Estudo do Efeito de Altas Temperaturas nas Propriedades Mecânicas do Concreto com ARC.', venue: 'Congresso Brasileiro do Concreto (CBC) — Brasília', year: '2022', status: 'Publicado' }
       ],
 
       talksLabel: 'APRESENTAÇÕES E EVENTOS',
       talks: [
+        { period: '2026', title: 'XI Simpósio de Pesquisa em Sistemas de Infraestrutura Urbana (SPInfra) e 1º Encontro Latino-Americano de Habitação de Interesse Social (ELAHIS)', org: 'UFSCar, São Carlos', note: 'Apresentação de artigo: associações sobre o concreto e a desmaterialização da construção civil.' },
         { period: '2026', title: 'fib Congress 2026', org: 'Lisboa, Portugal', note: 'Artigo em anais: comparação das emissões de CO₂ de concretos com agregado reciclado e UHPC.' },
         { period: '2025', title: 'VII Post Graduated Meeting', org: 'PUC-Campinas', note: 'Comunicação oral: revisão sistemática e meta-análise, com apoio de inteligência artificial, sobre materiais estruturais sustentáveis para infraestrutura urbana.' },
         { period: '2025', title: '2º Simpósio de Pavimento de Concreto Reforçado', org: 'PUC-Campinas', note: 'Participação.' },
@@ -120,12 +122,14 @@
 
       pubsLabel: 'PUBLICATIONS',
       publications: [
+        { cite: 'LIMA, K. T.; JACINTHO, A. E. P. G. A.; PIMENTEL, L. L.; FORTI, N. C. S. Associations about the Concrete and the Dematerialization of Civil Construction.', venue: 'XI SPInfra & 1st ELAHIS — UFSCar, São Carlos, Brazil', year: '2026', status: 'Published', url: 'https://www.even3.com.br/anais/xi-simposio-nacional-sistemas-infraestrutura-urbana/1678997-associacoes-sobre-o-concreto-e-a-desmaterializacao-da-construcao-civil/', urlLabel: 'Proceedings · ISBN 978-65-272-2840-0' },
         { cite: 'JACINTHO, A. E. P. G. A.; LIMA, K. T.; SANTOS, L. G.; FORTI, N. C. S.; PIMENTEL, L. L. Comparison of CO₂ Emission of Concretes with Recycled Aggregates and UHPC.', venue: 'fib Congress 2026 — Lisbon, Portugal', year: '2026', status: 'Published' },
         { cite: 'LIMA, K. T.; JACINTHO, A. E. P. G. A.; PIMENTEL, L. L.; FORTI, N. C. S. Study of the Effect of High Temperatures on the Mechanical Properties of Recycled Aggregate Concrete.', venue: 'Brazilian Concrete Congress (CBC) — Brasília', year: '2022', status: 'Published' }
       ],
 
       talksLabel: 'PRESENTATIONS AND EVENTS',
       talks: [
+        { period: '2026', title: 'XI Symposium on Research in Urban Infrastructure Systems (SPInfra) and 1st Latin American Meeting on Social Housing (ELAHIS)', org: 'UFSCar, São Carlos, Brazil', note: 'Paper presentation: concrete associations and the dematerialization of civil construction.' },
         { period: '2026', title: 'fib Congress 2026', org: 'Lisbon, Portugal', note: 'Conference paper: comparison of CO₂ emissions of recycled aggregate concretes and UHPC.' },
         { period: '2025', title: 'VII Post Graduated Meeting', org: 'PUC-Campinas', note: 'Oral presentation: AI-supported systematic review and meta-analysis of sustainable structural materials for urban infrastructure.' },
         { period: '2025', title: '2nd Symposium on Reinforced Concrete Pavements', org: 'PUC-Campinas', note: 'Attendance.' },
@@ -206,12 +210,14 @@
 
       pubsLabel: '论文',
       publications: [
+        { cite: 'LIMA, K. T.; JACINTHO, A. E. P. G. A.; PIMENTEL, L. L.; FORTI, N. C. S. 混凝土行业协会与建筑业的去物质化。', venue: 'XI SPInfra 暨第一届 ELAHIS — 巴西圣卡洛斯联邦大学', year: '2026', status: '已发表', url: 'https://www.even3.com.br/anais/xi-simposio-nacional-sistemas-infraestrutura-urbana/1678997-associacoes-sobre-o-concreto-e-a-desmaterializacao-da-construcao-civil/', urlLabel: '论文集 · ISBN 978-65-272-2840-0' },
         { cite: 'JACINTHO, A. E. P. G. A.; LIMA, K. T.; SANTOS, L. G.; FORTI, N. C. S.; PIMENTEL, L. L. Comparison of CO₂ Emission of Concretes with Recycled Aggregates and UHPC.', venue: 'fib Congress 2026 — 葡萄牙里斯本', year: '2026', status: '已发表' },
         { cite: 'LIMA, K. T.; JACINTHO, A. E. P. G. A.; PIMENTEL, L. L.; FORTI, N. C. S. 高温对再生骨料混凝土力学性能影响的研究。', venue: '巴西混凝土大会（CBC）— 巴西利亚', year: '2022', status: '已发表' }
       ],
 
       talksLabel: '报告与会议',
       talks: [
+        { period: '2026', title: '第十一届城市基础设施系统研究研讨会（SPInfra）暨第一届拉丁美洲社会住房会议（ELAHIS）', org: '巴西圣卡洛斯联邦大学', note: '论文报告：混凝土行业协会与建筑业的去物质化。' },
         { period: '2026', title: 'fib Congress 2026', org: '葡萄牙里斯本', note: '会议论文：再生骨料混凝土与 UHPC 的二氧化碳排放比较。' },
         { period: '2025', title: '第七届研究生学术会议（VII Post Graduated Meeting）', org: '坎皮纳斯天主教大学', note: '口头报告：以人工智能辅助的系统综述与元分析，面向城市基础设施的可持续结构材料。' },
         { period: '2025', title: '第二届钢筋混凝土路面研讨会', org: '坎皮纳斯天主教大学', note: '参会。' },
@@ -320,6 +326,14 @@
       var meta = el('span', 'cv-pub-meta');
       meta.appendChild(document.createTextNode(pub.year + ' · ' + pub.venue + ' · '));
       meta.appendChild(el('span', 'status', pub.status));
+      if (pub.url) {
+        meta.appendChild(document.createTextNode(' · '));
+        var a = el('a', null, pub.urlLabel || pub.url);
+        a.href = pub.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        meta.appendChild(a);
+      }
       li.appendChild(meta);
       lista.appendChild(li);
     });
