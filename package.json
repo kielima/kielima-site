@@ -9,7 +9,8 @@
     "verificar": "node scripts/verificar.mjs",
     "navegador": "node scripts/navegador.mjs",
     "testar": "npm run verificar && npm run navegador",
-    "pix-qr": "node scripts/pix-qr.mjs"
+    "pix-qr": "node scripts/pix-qr.mjs",
+    "figuras": "node scripts/exportar-figuras.mjs"
   },
   "devDependencies": {
     "playwright": "^1.62.1",
