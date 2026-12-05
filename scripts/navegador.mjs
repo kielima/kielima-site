@@ -255,7 +255,7 @@ const navegador = await chromium.launch({
    normal como qualquer outra. */
 {
   const meta = await abrir(navegador, '/metanalise/');
-  await conferirIdiomas(meta, { '.kpi-tile': 6, '.cat-chip': 8, '.forest-head': 9 });
+  await conferirIdiomas(meta, { '.kpi-tile': 6, '.cat-chip': 3, '.forest-head': 4 });
 
   const pontos = await meta.pagina.evaluate(() => document.querySelectorAll('.scatter-pt').length);
   if (pontos < 1000) problemas.push(`/metanalise/: só ${pontos} pontos na dispersão, esperado 1000+`);
@@ -359,6 +359,21 @@ const navegador = await chromium.launch({
   }
   await meta.pagina.click('#forest-radio-ci');
   await meta.pagina.waitForTimeout(150);
+
+  // Kiê (2026-12-05): «Agrupar por» troca a legenda e o forest entre classe (3),
+  // ligante (4), reciclado (2) e família (8). As subfamílias abaixo só existem em «família».
+  const nGrupos = {};
+  for (const [a, n] of [['ligante', 4], ['reciclado', 2], ['familia', 8]]) {
+    await meta.pagina.click(`label:has(#agrup-radio-${a})`);
+    await meta.pagina.waitForTimeout(150);
+    nGrupos[a] = await meta.pagina.evaluate(() => [
+      document.querySelectorAll('.cat-chip').length,
+      document.querySelectorAll('.forest-head .forest-diamond').length,
+    ]);
+    if (nGrupos[a][0] !== n || nGrupos[a][1] < 2) {
+      problemas.push(`/metanalise/: agrupar por ${a} não mostrou ${n} grupos com modelo (${JSON.stringify(nGrupos[a])})`);
+    }
+  }
 
   // F12: a família do cimento Portland abre em subfamílias (CEM I, CP II-E…),
   // cada uma com um botão (i) que mostra a norma de referência.

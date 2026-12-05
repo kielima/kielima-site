@@ -31,18 +31,49 @@ const FIGURAS = [
   { nome: 'funil_prisma', secao: 'Funil (trapézio)', alvo: '#funnel-trap', svg: '#funnel-trap' },
   { nome: 'indicadores', secao: 'Indicadores (KPI)', alvo: '.kpi-grid' },
   { nome: 'funil_etapas', secao: 'Funil por etapa (lista)', alvo: '#funnel-list' },
-  { nome: 'dispersao_fck_co2', secao: 'Dispersão fck × CO₂', alvo: '#scatter-wrap', svg: '#scatter-svg' },
-  { nome: 'forest_familias_ci', secao: 'Forest por família — ci', filtros: 'métrica ci', alvo: '#forest-list',
+  // dispersão: cor pelo agrupamento
+  { nome: 'dispersao_fck_co2', secao: 'Dispersão fck × CO₂', filtros: 'classe de resistência; principal + sensibilidade', alvo: '#scatter-wrap', agrup: 'classe', svg: '#scatter-svg' },
+  { nome: 'dispersao_fck_co2_principal', secao: 'Dispersão fck × CO₂', filtros: 'classe de resistência; só estrato principal', alvo: '#scatter-wrap', agrup: 'classe', svg: '#scatter-svg',
+    antes: () => { document.getElementById('tier-check-s').click(); } },
+  { nome: 'dispersao_fck_co2_ligante_principal', secao: 'Dispersão fck × CO₂', filtros: 'ligante; só estrato principal', alvo: '#scatter-wrap', agrup: 'ligante', svg: '#scatter-svg',
+    antes: () => { document.getElementById('tier-check-s').click(); } },
+  { nome: 'dispersao_fck_co2_reciclado_principal', secao: 'Dispersão fck × CO₂', filtros: 'reciclado; só estrato principal', alvo: '#scatter-wrap', agrup: 'reciclado', svg: '#scatter-svg',
+    antes: () => { document.getElementById('tier-check-s').click(); } },
+  { nome: 'dispersao_fck_co2_familias_principal', secao: 'Dispersão fck × CO₂', filtros: 'família (7 grupos); só estrato principal', alvo: '#scatter-wrap', agrup: 'familia', svg: '#scatter-svg',
+    antes: () => { document.getElementById('tier-check-s').click(); } },
+  // forest: modelo em R por grupo
+  { nome: 'forest_classes_ci', secao: 'Forest — ci', filtros: 'classe de resistência; principal + sensibilidade', alvo: '#forest-list', agrup: 'classe',
     antes: () => { document.getElementById('forest-radio-ci').click(); } },
-  { nome: 'forest_familias_cit', secao: 'Forest por família — ci_t', filtros: 'métrica ci_t', alvo: '#forest-list',
+  { nome: 'forest_classes_ci_principal', secao: 'Forest — ci', filtros: 'classe de resistência; só estrato principal', alvo: '#forest-list', agrup: 'classe',
+    antes: () => { document.getElementById('tier-check-s').click(); document.getElementById('forest-radio-ci').click(); } },
+  { nome: 'forest_classes_cit', secao: 'Forest — ci_t', filtros: 'classe de resistência; principal + sensibilidade', alvo: '#forest-list', agrup: 'classe',
     antes: () => { document.getElementById('forest-radio-cit').click(); } },
-  // só o estrato principal (pontuação ≥ 4,0), o que a dissertação reporta
-  { nome: 'dispersao_fck_co2_principal', secao: 'Dispersão fck × CO₂', filtros: 'só estrato principal',
-    alvo: '#scatter-wrap', svg: '#scatter-svg', antes: () => { document.getElementById('tier-check-s').click(); } },
-  { nome: 'forest_familias_ci_principal', secao: 'Forest por família — ci', filtros: 'só estrato principal',
-    alvo: '#forest-list', antes: () => { document.getElementById('tier-check-s').click(); document.getElementById('forest-radio-ci').click(); } },
-  { nome: 'forest_familias_cit_principal', secao: 'Forest por família — ci_t', filtros: 'só estrato principal',
-    alvo: '#forest-list', antes: () => { document.getElementById('tier-check-s').click(); document.getElementById('forest-radio-cit').click(); } },
+  { nome: 'forest_classes_cit_principal', secao: 'Forest — ci_t', filtros: 'classe de resistência; só estrato principal', alvo: '#forest-list', agrup: 'classe',
+    antes: () => { document.getElementById('tier-check-s').click(); document.getElementById('forest-radio-cit').click(); } },
+  { nome: 'forest_ligantes_ci', secao: 'Forest — ci', filtros: 'ligante; principal + sensibilidade', alvo: '#forest-list', agrup: 'ligante',
+    antes: () => { document.getElementById('forest-radio-ci').click(); } },
+  { nome: 'forest_ligantes_ci_principal', secao: 'Forest — ci', filtros: 'ligante; só estrato principal', alvo: '#forest-list', agrup: 'ligante',
+    antes: () => { document.getElementById('tier-check-s').click(); document.getElementById('forest-radio-ci').click(); } },
+  { nome: 'forest_ligantes_cit', secao: 'Forest — ci_t', filtros: 'ligante; principal + sensibilidade', alvo: '#forest-list', agrup: 'ligante',
+    antes: () => { document.getElementById('forest-radio-cit').click(); } },
+  { nome: 'forest_ligantes_cit_principal', secao: 'Forest — ci_t', filtros: 'ligante; só estrato principal', alvo: '#forest-list', agrup: 'ligante',
+    antes: () => { document.getElementById('tier-check-s').click(); document.getElementById('forest-radio-cit').click(); } },
+  { nome: 'forest_reciclado_ci', secao: 'Forest — ci', filtros: 'reciclado; principal + sensibilidade', alvo: '#forest-list', agrup: 'reciclado',
+    antes: () => { document.getElementById('forest-radio-ci').click(); } },
+  { nome: 'forest_reciclado_ci_principal', secao: 'Forest — ci', filtros: 'reciclado; só estrato principal', alvo: '#forest-list', agrup: 'reciclado',
+    antes: () => { document.getElementById('tier-check-s').click(); document.getElementById('forest-radio-ci').click(); } },
+  { nome: 'forest_reciclado_cit', secao: 'Forest — ci_t', filtros: 'reciclado; principal + sensibilidade', alvo: '#forest-list', agrup: 'reciclado',
+    antes: () => { document.getElementById('forest-radio-cit').click(); } },
+  { nome: 'forest_reciclado_cit_principal', secao: 'Forest — ci_t', filtros: 'reciclado; só estrato principal', alvo: '#forest-list', agrup: 'reciclado',
+    antes: () => { document.getElementById('tier-check-s').click(); document.getElementById('forest-radio-cit').click(); } },
+  { nome: 'forest_familias_ci', secao: 'Forest — ci', filtros: 'família (7 grupos); principal + sensibilidade', alvo: '#forest-list', agrup: 'familia',
+    antes: () => { document.getElementById('forest-radio-ci').click(); } },
+  { nome: 'forest_familias_ci_principal', secao: 'Forest — ci', filtros: 'família (7 grupos); só estrato principal', alvo: '#forest-list', agrup: 'familia',
+    antes: () => { document.getElementById('tier-check-s').click(); document.getElementById('forest-radio-ci').click(); } },
+  { nome: 'forest_familias_cit', secao: 'Forest — ci_t', filtros: 'família (7 grupos); principal + sensibilidade', alvo: '#forest-list', agrup: 'familia',
+    antes: () => { document.getElementById('forest-radio-cit').click(); } },
+  { nome: 'forest_familias_cit_principal', secao: 'Forest — ci_t', filtros: 'família (7 grupos); só estrato principal', alvo: '#forest-list', agrup: 'familia',
+    antes: () => { document.getElementById('tier-check-s').click(); document.getElementById('forest-radio-cit').click(); } },
   { nome: 'unidades_co2', secao: 'Unidades de CO₂ publicadas', alvo: '#unit-chart-list' },
   { nome: 'mapa_paises', secao: 'Mapa de países (todos os Elegíveis)', alvo: '#mapa-wrap', svg: '#mapa-svg' },
   { nome: 'rede_citacoes', secao: 'Linha temporal de citações', alvo: '#rede-wrap', svg: '#rede-svg' },
@@ -106,7 +137,7 @@ await ctx.addInitScript(() => {
 const indice = [];
 for (const fig of FIGURAS) {
   const page = await ctx.newPage();
-  await page.goto(`${baseUrl}/metanalise/`, { waitUntil: 'networkidle' });
+  await page.goto(`${baseUrl}/metanalise/?agrup=${fig.agrup || 'classe'}`, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
     document.documentElement.setAttribute('data-theme', 'light');
     const bar = document.getElementById('base-filter-bar');
@@ -139,10 +170,10 @@ const hoje = new Date().toISOString().slice(0, 10);
 const linhas = [
   '# Figuras exportadas da página kielima.com/metanalise', '',
   `Geradas a ${hoje} a partir de kielima-site@${commit} por \`scripts/exportar-figuras.mjs\`.`,
-  'Tema claro, português, filtros por omissão da página: estratos principal + sensibilidade,',
-  'todas as bases de ligante, CO₂ sem desconto. PNG com fundo branco a 2,5× (largura de página 1000 px CSS).',
+  'Tema claro, português. Base de ligante: todas; CO₂ sem desconto; estrato e agrupamento na tabela.',
+  '«principal» = só o estrato principal (pontuação ≥ 4,0), o que a dissertação reporta. PNG com fundo branco a 2,5× (largura de página 1000 px CSS).',
   'Não editar à mão: correr o script outra vez. Os nomes são estáveis.', '',
-  '| Ficheiro | Secção da página | Filtros extra | PNG (px) |', '|---|---|---|---|',
+  '| Ficheiro | Secção da página | Agrupamento e filtros | PNG (px) |', '|---|---|---|---|',
   ...indice.map((f) => `| ${f.ficheiros.map((x) => '`' + x + '`').join(' ')} | ${f.secao} | ${f.filtros || '—'} | ${f.px[0]}×${f.px[1]} |`),
   '',
 ];

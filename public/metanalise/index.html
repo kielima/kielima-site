@@ -69,6 +69,27 @@
     <div class="base-filter-bar" id="base-filter-bar">
       <div class="base-filter-inner">
         <div class="base-filter-group">
+        <span class="section-label" data-i18n="agrupLabel"></span>
+        <div class="tier-filter base-filter" role="radiogroup" id="agrup-filter">
+          <label class="tier-chip">
+            <input type="radio" name="agrup" value="classe" id="agrup-radio-classe" checked>
+            <span data-i18n="agrupClasse"></span>
+          </label>
+          <label class="tier-chip">
+            <input type="radio" name="agrup" value="ligante" id="agrup-radio-ligante">
+            <span data-i18n="agrupLigante"></span>
+          </label>
+          <label class="tier-chip">
+            <input type="radio" name="agrup" value="reciclado" id="agrup-radio-reciclado">
+            <span data-i18n="agrupReciclado"></span>
+          </label>
+          <label class="tier-chip">
+            <input type="radio" name="agrup" value="familia" id="agrup-radio-familia">
+            <span data-i18n="agrupFamilia"></span>
+          </label>
+        </div>
+        </div>
+        <div class="base-filter-group">
         <span class="section-label" data-i18n="baseLabel"></span>
         <button type="button" class="filter-info-btn" id="base-info-btn" aria-expanded="false" aria-controls="base-info">i</button>
         <div class="tier-filter base-filter" role="radiogroup">
