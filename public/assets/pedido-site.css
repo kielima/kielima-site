@@ -1,0 +1,96 @@
+/* Botão «pedido / bug» da metanálise (assets/pedido-site.js).
+   Usa os tokens de base.css: nenhuma cor nova. */
+.pedido-botao {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 13px/1 var(--sans);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+.pedido-botao:hover,
+.pedido-botao:focus-visible { border-color: var(--green); }
+.pedido-botao-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--bg);
+  font: 700 13px/1 var(--mono);
+}
+.pedido-dialogo {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+.pedido-dialogo::backdrop { background: rgba(0, 0, 0, 0.35); }
+.pedido-dialogo.pedido-arrastando { outline: 2px dashed var(--green); outline-offset: -8px; }
+.pedido-form { display: grid; gap: 12px; padding: 18px 20px 20px; }
+.pedido-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pedido-topo h2 { margin: 0; font: 400 22px/1.2 var(--serif); }
+.pedido-fechar {
+  border: 0; background: none; color: var(--ink-65); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.pedido-dica { margin: 0; color: var(--ink-65); font-size: 13px; line-height: 1.45; }
+.pedido-linha { display: grid; gap: 6px; }
+.pedido-linha[hidden] { display: none; }
+.pedido-linha label,
+.pedido-rotulo { font: 500 12px/1.2 var(--mono); color: var(--ink-78); text-transform: uppercase; letter-spacing: 0.04em; }
+.pedido-linha textarea,
+.pedido-linha input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--ink-20);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: 14px/1.45 var(--sans);
+  resize: vertical;
+}
+.pedido-linha textarea:focus,
+.pedido-linha input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+.pedido-imgs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pedido-imgs:empty { display: none; }
+.pedido-img { position: relative; width: 96px; height: 72px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.pedido-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pedido-img-rm {
+  position: absolute; top: 2px; right: 2px; width: 22px; height: 22px;
+  border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: #fff; cursor: pointer; line-height: 1;
+}
+.pedido-escolher,
+.pedido-cancelar,
+.pedido-enviar {
+  justify-self: start;
+  padding: 7px 14px;
+  border: 1px solid var(--ink-20);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px/1 var(--sans);
+  cursor: pointer;
+}
+.pedido-enviar { background: var(--green); border-color: var(--green); color: var(--bg); }
+.pedido-enviar:disabled { opacity: 0.6; cursor: progress; }
+.pedido-acoes { display: flex; justify-content: flex-end; gap: 8px; }
+.pedido-aviso { margin: 0; font-size: 13px; line-height: 1.45; }
+.pedido-aviso:empty { display: none; }
+.pedido-aviso-erro { color: #b3261e; }
+.pedido-aviso-ok { color: var(--green); }
+@media print { .pedido-botao, .pedido-dialogo { display: none !important; } }

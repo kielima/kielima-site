@@ -118,3 +118,28 @@ essa checagem.
 `npm run testar` (verificações estáticas + navegador). Todo PR que passa no CI é
 mesclado sozinho e vai ao ar sem revisão humana — o portão do site é o CI e mais
 nada.
+
+## Botão «pedido» da metanálise (05/12/2026)
+
+Pedido da Kiê: um botão na página `/metanalise` para colar imagens e descrever
+um problema ou melhoria, que cria uma tarefa e acorda uma sessão do Claude
+para a implementar — como o botão de bug do SDT.
+
+- **Página**: `public/assets/pedido-site.js` + `.css`. O botão só aparece com a
+  chave de envio guardada no navegador (`kl-pedido-chave`) ou com `?pedido` no
+  endereço — a página é pública. Até 3 imagens (colar, arrastar ou escolher),
+  reduzidas a 1800 px em JPEG quando grandes. PT/EN/ZH no próprio arquivo.
+- **Back-end**: função `pedido-site` do Supabase (projeto app-produtividade,
+  `verify_jwt = false`, fonte em `supabase/functions/pedido-site/`). Confere a
+  chave (secret `PEDIDO_SITE_KEY`), cria a tarefa no projeto «Site kielima.com»
+  (`project_id = 'kielima-site'`, tags `pedido-site` e `claude`), guarda as
+  imagens em `task-anexos` + `task_anexos` (aparecem no app de tarefas) e põe
+  na nota um link assinado de 14 dias de cada uma. Depois chama a tarefa
+  agendada «Pedidos do botão da metanálise» (secrets `ROTINA_URL` e
+  `ROTINA_TOKEN`), mandando só o número da tarefa.
+- **Mudou a função?** Publique de novo pelo conector do Supabase
+  (`deploy_edge_function`, `verify_jwt: false`) — o CI deste repositório não a
+  publica.
+- **Dependência da plataforma**: só o disparo (tarefa agendada do Claude Code).
+  Fora daqui, troque o passo 6 da função por outro gatilho, por exemplo um
+  `repository_dispatch` do GitHub que rode uma Action com qualquer IA.
