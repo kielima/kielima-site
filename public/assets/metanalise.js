@@ -376,7 +376,8 @@
       redeTipCitado: "citado por {n}",
       redeTipSemRefs: "Sem lista de referências no Crossref (ex.: teses).",
       redeTipExt: "Fontes de dados citadas:",
-      redeResumo: "{n} artigos e {l} ligações de citação. {s} artigos não têm lista de referências no Crossref (sobretudo teses e dissertações) e por isso não podem mostrar quem citam.",
+      redeResumo: "{n} artigos e {l} ligações de citação.",
+      redeResumoSem: "{s} artigos não têm lista de referências no Crossref (sobretudo teses e dissertações) e por isso não podem mostrar quem citam.",
       redeLegMeta: "com par no painel",
       redeLegOutro: "sem par no painel",
       redeLegLig: "cita",
@@ -594,7 +595,8 @@
       redeTipCitado: "cited by {n}",
       redeTipSemRefs: "No reference list in Crossref (e.g. theses).",
       redeTipExt: "Data sources cited:",
-      redeResumo: "{n} articles and {l} citation links. {s} articles have no reference list in Crossref (mostly theses and dissertations), so they cannot show what they cite.",
+      redeResumo: "{n} articles and {l} citation links.",
+      redeResumoSem: "{s} articles have no reference list in Crossref (mostly theses and dissertations), so they cannot show what they cite.",
       redeLegMeta: "with a pair in the panel",
       redeLegOutro: "without a pair in the panel",
       redeLegLig: "cites",
@@ -812,7 +814,8 @@
       redeTipCitado: "被引用{n}次",
       redeTipSemRefs: "Crossref中无参考文献列表（如学位论文）。",
       redeTipExt: "所引用的数据来源：",
-      redeResumo: "{n}篇文献，{l}条引用关系。{s}篇文献在Crossref中没有参考文献列表（主要是学位论文），因此无法显示其引用。",
+      redeResumo: "{n}篇文献，{l}条引用关系。",
+      redeResumoSem: "{s}篇文献在Crossref中没有参考文献列表（主要是学位论文），因此无法显示其引用。",
       redeLegMeta: "面板中有数据对",
       redeLegOutro: "面板中无数据对",
       redeLegLig: "引用",
@@ -1337,7 +1340,7 @@
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
     var W = 760, H = 460;
-    var padL = 44, padR = 14, padT = 14, padB = 34;
+    var padL = 58, padR = 14, padT = 14, padB = 34;
     var innerW = W - padL - padR, innerH = H - padT - padB;
 
     var maxX = 220, maxY = 4500, minY = -450;
@@ -2464,8 +2467,9 @@
 
       var nSem = arts.filter(function (a) { return !a.refs; }).length;
       document.getElementById('rede-resumo').textContent = strings.redeResumo
-        .replace('{n}', fmtInt(arts.length, lang)).replace('{l}', fmtInt(ligs.length, lang))
-        .replace('{s}', fmtInt(nSem, lang));
+        .replace('{n}', fmtInt(arts.length, lang)).replace('{l}', fmtInt(ligs.length, lang)) +
+        // desde a F35 os artigos sem lista no Crossref foram lidos no PDF: com 0, a frase não se mostra
+        (nSem ? ' ' + strings.redeResumoSem.replace('{s}', fmtInt(nSem, lang)) : '');
       var leg = document.getElementById('rede-legend');
       leg.textContent = '';
       [['meta', strings.redeLegMeta], ['', strings.redeLegOutro], ['lig', strings.redeLegLig]].forEach(function (it) {
