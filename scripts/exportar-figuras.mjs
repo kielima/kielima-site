@@ -32,10 +32,17 @@ const FIGURAS = [
   { nome: 'indicadores', secao: 'Indicadores (KPI)', alvo: '.kpi-grid' },
   { nome: 'funil_etapas', secao: 'Funil por etapa (lista)', alvo: '#funnel-list' },
   { nome: 'dispersao_fck_co2', secao: 'Dispersão fck × CO₂', alvo: '#scatter-wrap', svg: '#scatter-svg' },
-  { nome: 'forest_familias_ci', secao: 'Forest por família — ci', alvo: '#forest-list',
+  { nome: 'forest_familias_ci', secao: 'Forest por família — ci', filtros: 'métrica ci', alvo: '#forest-list',
     antes: () => { document.getElementById('forest-radio-ci').click(); } },
-  { nome: 'forest_familias_cit', secao: 'Forest por família — ci_t', alvo: '#forest-list',
+  { nome: 'forest_familias_cit', secao: 'Forest por família — ci_t', filtros: 'métrica ci_t', alvo: '#forest-list',
     antes: () => { document.getElementById('forest-radio-cit').click(); } },
+  // só o estrato principal (pontuação ≥ 4,0), o que a dissertação reporta
+  { nome: 'dispersao_fck_co2_principal', secao: 'Dispersão fck × CO₂', filtros: 'só estrato principal',
+    alvo: '#scatter-wrap', svg: '#scatter-svg', antes: () => { document.getElementById('tier-check-s').click(); } },
+  { nome: 'forest_familias_ci_principal', secao: 'Forest por família — ci', filtros: 'só estrato principal',
+    alvo: '#forest-list', antes: () => { document.getElementById('tier-check-s').click(); document.getElementById('forest-radio-ci').click(); } },
+  { nome: 'forest_familias_cit_principal', secao: 'Forest por família — ci_t', filtros: 'só estrato principal',
+    alvo: '#forest-list', antes: () => { document.getElementById('tier-check-s').click(); document.getElementById('forest-radio-cit').click(); } },
   { nome: 'unidades_co2', secao: 'Unidades de CO₂ publicadas', alvo: '#unit-chart-list' },
   { nome: 'mapa_paises', secao: 'Mapa de países (todos os Elegíveis)', alvo: '#mapa-wrap', svg: '#mapa-svg' },
   { nome: 'rede_citacoes', secao: 'Linha temporal de citações', alvo: '#rede-wrap', svg: '#rede-svg' },
@@ -136,7 +143,7 @@ const linhas = [
   'todas as bases de ligante, CO₂ sem desconto. PNG com fundo branco a 2,5× (largura de página 1000 px CSS).',
   'Não editar à mão: correr o script outra vez. Os nomes são estáveis.', '',
   '| Ficheiro | Secção da página | Filtros extra | PNG (px) |', '|---|---|---|---|',
-  ...indice.map((f) => `| ${f.ficheiros.map((x) => '`' + x + '`').join(' ')} | ${f.secao} | ${f.antes ? 'ver nome' : '—'} | ${f.px[0]}×${f.px[1]} |`),
+  ...indice.map((f) => `| ${f.ficheiros.map((x) => '`' + x + '`').join(' ')} | ${f.secao} | ${f.filtros || '—'} | ${f.px[0]}×${f.px[1]} |`),
   '',
 ];
 fs.writeFileSync(path.join(outDir, 'INDICE.md'), linhas.join('\n'));
