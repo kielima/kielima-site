@@ -145,7 +145,7 @@
      com status_triagem diferente de Duplicado (desde 2026-09-27: antes
      entravam 6-7 duplicatas com E1 preenchido); cada etapa seguinte é
      sempre um subconjunto Aceito da anterior. e4.principal + e4.sensibilidade = e4.n = os 466
-     artigos Elegíveis (2 terços de melhor qualidade formam o resultado
+     artigos Elegíveis (pontuação ≥ 4,0 forma o resultado
      principal); as 58 revisões sem ACV própria que também sobrevivem à
      Etapa 3 ficam fora desta barra — ver funnelRevisaoNote. */
   var FUNNEL = [
@@ -236,12 +236,12 @@
       },
       tierLabel: 'ESTRATIFICAÇÃO POR QUALIDADE',
       tierTitle: 'Resultado principal × análise de sensibilidade',
-      tierP: 'A Etapa 4 pontua a qualidade de cada artigo aceite (0–7, sete itens). Os dois terços de melhor pontuação formam o resultado principal da metanálise; o terço mais fraco continua aceite, mas só entra na análise de sensibilidade. Ligue e desligue cada grupo na barra fixa do topo («Qualidade») para comparar.',
-      tierPrincipal: 'Dois terços de melhor qualidade (score ≥ 4,0)',
-      tierSensibilidade: 'Terço mais fraco — só sensibilidade (score < 4,0)',
+      tierP: 'A Etapa 4 pontua a qualidade de cada artigo aceite (0–7, sete itens). Os artigos com pontuação de 4,0 ou mais formam o resultado principal da metanálise; os abaixo de 4,0 continuam aceites, mas só entram na análise de sensibilidade. Ligue e desligue cada grupo na barra fixa do topo («Qualidade») para comparar.',
+      tierPrincipal: 'Pontuação ≥ 4,0 — resultado principal',
+      tierSensibilidade: 'Pontuação < 4,0 — só sensibilidade',
       tierBarLabel: 'QUALIDADE',
-      tierPrincipalCurto: 'Melhor qualidade (≥ 4,0)',
-      tierSensCurto: 'Terço mais fraco (< 4,0)',
+      tierPrincipalCurto: 'Principal (≥ 4,0)',
+      tierSensCurto: 'Sensibilidade (< 4,0)',
       baseLabel: 'BASE DO LIGANTE',
       baseTodos: 'Todos os materiais',
       basePortland: 'Só cimento Portland',
@@ -255,6 +255,8 @@
       scatterXLabel: 'resistência à compressão (MPa)',
       scatterYLabel: 'CO₂ (kg/m³)',
       forestTitle: 'ci por família de material',
+      forestAxisCi: 'ci, kg CO₂-eq/(m³·MPa)',
+      forestAxisCit: 'ci_t, kg CO₂-eq/(m³·MPa·ano)',
       forestP: 'ci = CO₂ ÷ resistência, em kg CO₂-eq por m³·MPa — quanto menor, mais eficiente o material por unidade de resistência entregue. Ponto contra ponto no gráfico acima.',
       forestToggleHint: 'toque numa família para ver os estudos que a compõem',
       forestTitleCit: 'ci_t por família de material',
@@ -439,12 +441,12 @@
       },
       tierLabel: 'QUALITY STRATIFICATION',
       tierTitle: 'Main result × sensitivity analysis',
-      tierP: "Stage 4 scores the quality of every accepted article (0-7, seven items). The top two-thirds by score form the meta-analysis's main result; the bottom third stays accepted, but only feeds the sensitivity analysis. Toggle each group in the sticky bar at the top («Quality») to compare.",
-      tierPrincipal: 'Top two-thirds by quality (score ≥ 4.0)',
-      tierSensibilidade: 'Bottom third — sensitivity only (score < 4.0)',
+      tierP: "Stage 4 scores the quality of every accepted article (0-7, seven items). Articles scoring 4.0 or more form the meta-analysis's main result; those below 4.0 stay accepted, but only feed the sensitivity analysis. Toggle each group in the sticky bar at the top («Quality») to compare.",
+      tierPrincipal: 'Score ≥ 4.0 — main result',
+      tierSensibilidade: 'Score < 4.0 — sensitivity only',
       tierBarLabel: 'QUALITY',
-      tierPrincipalCurto: 'Higher quality (≥ 4.0)',
-      tierSensCurto: 'Weakest third (< 4.0)',
+      tierPrincipalCurto: 'Main (≥ 4.0)',
+      tierSensCurto: 'Sensitivity (< 4.0)',
       baseLabel: 'BINDER BASE',
       baseTodos: 'All materials',
       basePortland: 'Portland cement only',
@@ -458,6 +460,8 @@
       scatterXLabel: 'compressive strength (MPa)',
       scatterYLabel: 'CO₂ (kg/m³)',
       forestTitle: 'ci by material family',
+      forestAxisCi: 'ci, kg CO₂-eq/(m³·MPa)',
+      forestAxisCit: 'ci_t, kg CO₂-eq/(m³·MPa·year)',
       forestP: 'ci = CO₂ ÷ strength, in kg CO₂-eq per m³·MPa — the lower, the more efficient the material per unit of strength delivered. Point against point in the chart above.',
       forestToggleHint: 'tap a family to see the studies behind it',
       forestTitleCit: 'ci_t by material family',
@@ -642,12 +646,12 @@
       },
       tierLabel: '质量分层',
       tierTitle: '主要结果 × 敏感性分析',
-      tierP: '第4阶段为每篇入选文献的质量打分（0-7分，七个项目）。得分最高的三分之二构成荟萃分析的主要结果；得分最低的三分之一仍属入选文献，但只用于敏感性分析。在顶部固定栏（「质量」）中切换各组即可对比。',
-      tierPrincipal: '质量最优三分之二（得分 ≥ 4.0）',
-      tierSensibilidade: '质量最弱三分之一 —— 仅用于敏感性分析（得分 < 4.0）',
+      tierP: '第4阶段为每篇入选文献的质量打分（0-7分，七个项目）。得分 ≥ 4.0 的文献构成荟萃分析的主要结果；低于 4.0 的仍属入选文献，但只用于敏感性分析。在顶部固定栏（「质量」）中切换各组即可对比。',
+      tierPrincipal: '得分 ≥ 4.0 —— 主要结果',
+      tierSensibilidade: '得分 < 4.0 —— 仅用于敏感性分析',
       tierBarLabel: '质量',
-      tierPrincipalCurto: '质量较优（≥ 4.0）',
-      tierSensCurto: '最弱三分之一（< 4.0）',
+      tierPrincipalCurto: '主要（≥ 4.0）',
+      tierSensCurto: '敏感性（< 4.0）',
       baseLabel: '胶凝材料基础',
       baseTodos: '全部材料',
       basePortland: '仅硅酸盐水泥',
@@ -661,6 +665,8 @@
       scatterXLabel: '抗压强度（MPa）',
       scatterYLabel: 'CO₂（kg/m³）',
       forestTitle: '各材料类别的ci指标',
+      forestAxisCi: 'ci，kg CO₂-eq/(m³·MPa)',
+      forestAxisCit: 'ci_t，kg CO₂-eq/(m³·MPa·年)',
       forestP: 'ci = CO₂ ÷ 强度，单位为每 m³·MPa 的 kg CO₂ 当量——数值越低，材料每单位强度的效率越高。与上方图表逐点对应。',
       forestToggleHint: '点击某个类别，查看构成该类别的研究',
       forestTitleCit: '各材料类别的ci_t指标',
@@ -854,6 +860,14 @@
     if (left + tw > box.width) left = Math.max(0, relX - tw - 14);
     tooltip.style.left = left + 'px';
     tooltip.style.top = (relY + 10) + 'px';
+  }
+
+  var curLang = 'PT';
+
+  /* número decimal no formato do idioma (PT: vírgula) */
+  function fmtDec(v, dec) {
+    var s = v.toFixed(dec);
+    return curLang === 'PT' ? s.replace('.', ',') : s;
   }
 
   function fmtInt(n, lang) {
@@ -1276,7 +1290,7 @@
       var yy = y(v);
       svg.appendChild(svgEl('line', { x1: padL, x2: W - padR, y1: yy, y2: yy, class: 'scatter-grid-line' }));
       var lbl = svgEl('text', { x: padL - 6, y: yy + 3, class: 'scatter-axis-label', 'text-anchor': 'end' });
-      lbl.textContent = v;
+      lbl.textContent = fmtInt(v, curLang);
       svg.appendChild(lbl);
     });
 
@@ -1307,7 +1321,7 @@
         tooltip.innerHTML = (d[4] ? '<b>' + escHtml(d[4]) + '</b><br>' : '') + strings.cats[cat] + '<br>' +
           strings.scatterXLabel.replace(/\s*\(.*/, '') + ': ' + d[0] + ' MPa<br>' +
           'CO₂: ' + d[1] + ' kg/m³<br>' +
-          strings.tooltipCi + ': ' + (d[0] ? (d[1] / d[0]).toFixed(2) : '—');
+          strings.tooltipCi + ': ' + (d[0] ? fmtDec(d[1] / d[0], 2) : '—');
         positionTooltip(tooltip, wrap, ev);
         tooltip.classList.add('is-visible');
       });
@@ -1453,6 +1467,7 @@
     var item = buildForestItem('overall', strings.forestOverall, overall, 'var(--ink)', pos, allItems, strings, g);
     item.classList.add('forest-item-overall');
     list.appendChild(item);
+    list.appendChild(buildForestAxis(pos, strings, cit));
   }
 
   /* F28: chave do cenário do modelo a partir dos filtros do painel */
@@ -1509,9 +1524,36 @@
     track.appendChild(el);
   }
 
+  /* eixo x do forest: marcas «redondas» de 0 até à escala, com a unidade por baixo */
+  function buildForestAxis(pos, strings, cit) {
+    var row = document.createElement('div');
+    row.className = 'forest-axis';
+    row.setAttribute('aria-hidden', 'true');
+    row.appendChild(document.createElement('div'));
+    var track = document.createElement('div');
+    track.className = 'forest-axis-track';
+    var bruto = pos.max / 5, p10 = Math.pow(10, Math.floor(Math.log10(bruto))), f = bruto / p10;
+    var passo = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p10;
+    var dec = passo >= 1 ? 0 : Math.ceil(-Math.log10(passo) - 1e-9);
+    for (var v = 0; v <= pos.max + 1e-9; v += passo) {
+      var t = document.createElement('span');
+      t.className = 'forest-axis-tick';
+      t.style.left = pos(v) + '%';
+      t.textContent = fmtDec(v, dec);
+      track.appendChild(t);
+    }
+    var u = document.createElement('span');
+    u.className = 'forest-axis-unit';
+    u.textContent = cit ? strings.forestAxisCit : strings.forestAxisCi;
+    track.appendChild(u);
+    row.appendChild(track);
+    row.appendChild(document.createElement('div'));
+    return row;
+  }
+
   /* ci com 2 casas; ci_t (~0,01–1 por ano) com 3 */
   function fmtCi(v) {
-    return v.toFixed(forestMetric === 'ci' ? 2 : 3);
+    return fmtDec(v, forestMetric === 'ci' ? 2 : 3);
   }
 
   function buildForestItem(key, label, med, color, pos, items, strings, m) {
@@ -1594,7 +1636,7 @@
         (media !== null ? ' · ' + strings.forestTipMedia + ' ' + fmtCi(media) : '');
       if (key === 'overall' && m.pi_lb !== null && m.pi_lb !== undefined) {
         tip += ' · ' + strings.forestTipIP + ' ' + fmtCi(m.pi_lb) + '–' + fmtCi(m.pi_ub) +
-          (m.i2 !== null && m.i2 !== undefined ? ' · I² ' + m.i2.toFixed(1) + '%' : '');
+          (m.i2 !== null && m.i2 !== undefined ? ' · I² ' + fmtDec(m.i2, 1) + '%' : '');
       }
       head.title = tip;
     } else {
@@ -2573,6 +2615,7 @@
   }
 
   function renderAll(strings, lang) {
+    curLang = lang;
     renderKPIs(lang);
     renderBaseCounts(lang);
     renderTierCounts(lang);

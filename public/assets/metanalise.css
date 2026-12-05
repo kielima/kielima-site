@@ -2350,3 +2350,54 @@ html.ficha-medir .ficha-sec {
   font-size: 13px;
   color: var(--ink-50);
 }
+
+/* eixo x do forest (escala + unidade), para a figura se ler fora da página */
+.forest-axis {
+  display: grid;
+  grid-template-columns: 190px 1fr 96px;
+  gap: 14px;
+  padding: 4px 0 6px;
+}
+
+@media (max-width: 620px) {
+  .forest-axis {
+    grid-template-columns: 108px 1fr 74px;
+    gap: 8px;
+  }
+}
+
+.forest-axis-track {
+  position: relative;
+  height: 34px;
+  border-top: 1px solid var(--ink-65);
+}
+
+.forest-axis-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding-top: 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-65);
+}
+
+.forest-axis-tick::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 4px;
+  border-left: 1px solid var(--ink-65);
+}
+
+.forest-axis-unit {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-65);
+}
