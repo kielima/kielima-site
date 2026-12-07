@@ -2500,3 +2500,26 @@ html.ficha-medir .ficha-sec {
 .scatter-eixos {
   margin: 0;
 }
+
+/* Telemóvel (2026-12-07): com seis botões na barra de cima, a 390 px o
+   conteúdo passava do padding e, com as fontes do CI, a página rolava 1 px
+   para o lado. Menos folga entre os botões e a barra nunca mais larga do que
+   o ecrã. */
+@media (max-width: 560px) {
+  .meta-topbar {
+    gap: 10px;
+    padding-left: 16px;
+    padding-right: 16px;
+    max-width: 100vw;
+    box-sizing: border-box;
+  }
+  .meta-actions {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .meta-back {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
