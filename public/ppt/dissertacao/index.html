@@ -2349,244 +2349,17 @@ Portland</div><div data-om-id="jsx:/https:/8eac6e07-1d7c-4915-a2ce-17f32da2d6ab.
 <div class="slide-progress"><div class="fill" style="--p:62.5%"></div></div><div class="slide-pagenum">23</div></section>
 
 <!-- =========================== 17c · FUNIL PRISMA — BAR CHART =========================== -->
-<section data-label="17c Funil PRISMA" data-chrome="on" data-chap="03 · Revisão Sistemática" data-foot="PRISMA 2020 · etapas de seleção · jul 2024 – set 2025" data-om-id="8a35a1bb:890" data-screen-label="21 17c Funil PRISMA" data-om-validate="no_overflowing_text,no_overlapping_text,slide_sized_text" data-deck-slide="20" class="">
-  <style>
-    .funil {
-      display: grid;
-      grid-template-columns: 460px 1fr;
-      column-gap: 36px;
-      row-gap: 32px;
-      align-items: center;
-      flex: 1;
-      min-height: 0;
-      padding: 44px 32px 8px 0;
-      position: relative;
-    }
-    .funil .f-label { grid-column: 1; }
-    .funil .f-row { grid-column: 2; position: relative; z-index: 1; }
-    .funil .f-label {
-      font-family: 'Newsreader', serif;
-      font-style: italic;
-      font-size: 36px;
-      color: var(--ink);
-      text-align: right;
-      line-height: 1.05;
-      letter-spacing: -0.01em;
-    }
-    .funil .f-label .step {
-      display: block;
-      font-family: 'JetBrains Mono', monospace;
-      font-style: normal;
-      font-size: 20px;
-      letter-spacing: 0.18em;
-      color: var(--ink-mute);
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-    .funil .f-row { height: 60px; display: flex; align-items: center; }
-    .funil .f-bar {
-      height: 40px;
-      background: var(--green-deep);
-      width: 0;
-      animation: dbGrow 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: var(--d, 0ms);
-    }
-    .funil .f-bar.accent { background: var(--green); }
-    .funil .f-value {
-      margin-left: 16px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 30px;
-      color: var(--ink);
-      letter-spacing: -0.01em;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      opacity: 0;
-      animation: dbFade 600ms ease both;
-      animation-delay: calc(var(--d, 0ms) + 800ms);
-    }
-    .funil .f-delta {
-      margin-left: 14px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
-      color: var(--orange);
-      letter-spacing: 0.04em;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      opacity: 0;
-      animation: dbFade 600ms ease both;
-      animation-delay: calc(var(--d, 0ms) + 1000ms);
-    }
-    /* Logo da ferramenta usada em cada etapa — posicionado no espaço livre à direita da barra */
-    .funil .f-logo {
-      position: absolute;
-      top: 50%;
-      /* alinhado ao centro da barra (centralizado verticalmente).
-         Usa animação só de opacidade (logoFade) para o transform não ser
-         sobrescrito — dbFade animava translateX e anulava este translateY. */
-      transform: translateY(-50%);
-      pointer-events: none;
-      opacity: 0;
-      animation: logoFade 700ms ease both;
-      animation-delay: calc(var(--d, 0ms) + 1100ms);
-    }
-    @keyframes logoFade {
-      from { opacity: 0; }
-      to   { opacity: 1; }
-    }
-    /* Axis overlay — same approach as the previous chart */
-    .funil .axis-wrap {
-      position: absolute;
-      left: 496px; /* 460px label col + 36px gap */
-      right: 32px;
-      top: 14px;
-      bottom: 12px;
-      pointer-events: none;
-      z-index: 0;
-    }
-    .funil .axis-wrap .tick {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 1px;
-      background: var(--rule);
-    }
-    .funil .axis-wrap .tick.zero { background: rgba(15,20,16,0.35); }
-    .funil .axis-wrap .tick .lbl {
-      position: absolute;
-      top: -34px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
-      color: var(--ink-mute);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Funnel summary strip */
-    .funil-totals {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0;
-      border-top: 1px solid var(--rule);
-      margin-top: 28px;
-      padding-top: 22px;
-    }
-    .funil-totals .cell {
-      padding-right: 32px;
-      border-right: 1px solid var(--rule);
-    }
-    .funil-totals .cell:last-child { border-right: 0; padding-right: 0; }
-    .funil-totals .lbl {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink-mute);
-      margin-bottom: 10px;
-    }
-    .funil-totals .val {
-      font-family: 'Newsreader', serif;
-      font-size: 64px;
-      line-height: 1;
-      color: var(--ink);
-      letter-spacing: -0.02em;
-    }
-    .funil-totals .val em {
-      font-style: italic;
-      color: var(--green-deep);
-    }
-    .funil-totals .sub {
-      font-family: 'Geist', sans-serif;
-      font-size: 20px;
-      color: var(--ink-soft);
-      margin-top: 8px;
-      line-height: 1.35;
-      max-width: 380px;
-    }
-  </style>
-  <div class="slide" style="padding-bottom: 92px;" data-om-id="8a35a1bb:891">
-    <div class="slide-header" style="margin-bottom: 18px;" data-om-id="8a35a1bb:892">
-      <div class="h1 anim-in d1" data-om-id="8a35a1bb:894">De <span style="color: var(--green-deep);" data-om-id="8a35a1bb:895">5.093</span> a <em class="ital" style="color: var(--green-deep);" data-om-id="8a35a1bb:896">124 estudos</em> — o funil da revisão.</div>
+<section data-label="17c Funil PRISMA" data-chrome="on" data-chap="03 · Revisão Sistemática" data-foot="PRISMA 2020 · Fonte · autoria própria · kielima.com/metanalise">
+  <div class="slide" style="padding: 96px 100px 110px;">
+    <div class="slide-header" style="margin-bottom: 16px;">
+      <div class="crumb anim-in"></div>
+      <div class="h1 anim-in d1">De <span style="color: var(--green-deep);">5.093</span> a <em class="ital" style="color: var(--green-deep);">466 estudos</em> — o funil da revisão.</div>
     </div>
-
-    <div class="funil anim-in d2" data-om-id="8a35a1bb:897">
-      <!-- Axis ticks (overlay) -->
-      <div class="axis-wrap" data-om-id="8a35a1bb:898">
-        <div class="tick zero" style="left: 0%;" data-om-id="8a35a1bb:899"><span class="lbl" data-om-id="8a35a1bb:900">0</span></div>
-        <div class="tick" style="left: 16.6667%;" data-om-id="8a35a1bb:901"><span class="lbl" data-om-id="8a35a1bb:902">1.000</span></div>
-        <div class="tick" style="left: 33.3333%;" data-om-id="8a35a1bb:903"><span class="lbl" data-om-id="8a35a1bb:904">2.000</span></div>
-        <div class="tick" style="left: 50%;" data-om-id="8a35a1bb:905"><span class="lbl" data-om-id="8a35a1bb:906">3.000</span></div>
-        <div class="tick" style="left: 66.6667%;" data-om-id="8a35a1bb:907"><span class="lbl" data-om-id="8a35a1bb:908">4.000</span></div>
-        <div class="tick" style="left: 83.3333%;" data-om-id="8a35a1bb:909"><span class="lbl" data-om-id="8a35a1bb:910">5.000</span></div>
-        <div class="tick" style="left: 100%;" data-om-id="8a35a1bb:911"><span class="lbl" data-om-id="8a35a1bb:912">6.000</span></div>
-      </div>
-
-      <!-- Row 1 · Após busca nas bases de dados -->
-      <div class="f-label" data-om-id="8a35a1bb:913">
-        <span class="step" data-om-id="8a35a1bb:914">Etapa · 01</span>
-        Após busca nas bases de dados
-      </div>
-      <div class="f-row" data-om-id="8a35a1bb:915">
-        <div class="f-bar accent" style="--w: 84.883%; --d: 60ms; width: var(--w);" data-om-id="8a35a1bb:916"></div>
-        <div class="f-value" data-om-id="8a35a1bb:917">5.093</div>
-      </div>
-
-      <!-- Row 2 · Após remoção das duplicatas -->
-      <div class="f-label" data-om-id="8a35a1bb:918">
-        <span class="step" data-om-id="8a35a1bb:919">Etapa · 02</span>
-        Após remoção das duplicatas
-      </div>
-      <div class="f-row" data-om-id="8a35a1bb:920">
-        <div class="f-bar" style="--w: 42.367%; --d: 180ms; width: var(--w);" data-om-id="8a35a1bb:921"></div>
-        <div class="f-value" data-om-id="8a35a1bb:922">2.542</div>
-        <img class="f-logo" src="assets/logo-parsifal.png" alt="Parsifal" style="left: 63%; height: 50px; --d: 180ms; transform: translateY(calc(-50% + 4px));">
-        <div class="f-delta" data-om-id="8a35a1bb:923">−50,1 %</div>
-      </div>
-
-      <!-- Row 3 · Após análise do título e resumos -->
-      <div class="f-label" data-om-id="8a35a1bb:924">
-        <span class="step" data-om-id="8a35a1bb:925">Etapa · 03</span>
-        Após análise do título e resumos
-      </div>
-      <div class="f-row" data-om-id="8a35a1bb:926">
-        <div class="f-bar" style="--w: 2.917%; --d: 300ms; width: var(--w);" data-om-id="8a35a1bb:927"></div>
-        <div class="f-value" data-om-id="8a35a1bb:928">175</div>
-        <img class="f-logo" src="assets/logo-n8n.png" alt="n8n" style="left: 20%; height: 46px; --d: 300ms;">
-        <div class="f-delta" data-om-id="8a35a1bb:929">−93,1 %</div>
-      </div>
-
-      <!-- Row 4 · Após controle de qualidade -->
-      <div class="f-label" data-om-id="8a35a1bb:930">
-        <span class="step" data-om-id="8a35a1bb:931">Etapa · 04</span>
-        Após controle de qualidade
-      </div>
-      <div class="f-row" data-om-id="8a35a1bb:932">
-        <div class="f-bar" style="--w: 2.067%; --d: 420ms; width: var(--w);" data-om-id="8a35a1bb:933"></div>
-        <div class="f-value" data-om-id="8a35a1bb:934">124</div>
-        <img class="f-logo" src="assets/logo-claude.png" alt="Claude" style="left: 20%; height: 38px; --d: 420ms;">
-        <div class="f-delta" data-om-id="8a35a1bb:935">−29,1 %</div>
-      </div>
-    </div>
-
-    <div class="funil-totals anim-in d3" data-om-id="8a35a1bb:936">
-      <div class="cell" data-om-id="8a35a1bb:937">
-        <div class="lbl" data-om-id="8a35a1bb:938">Corpus final</div>
-        <div class="val" data-om-id="8a35a1bb:939"><em data-om-id="8a35a1bb:940">124</em></div>
-        <div class="sub" data-om-id="8a35a1bb:941">Estudos aprovados em todos os critérios — base analítica da dissertação.</div>
-      </div>
-      <div class="cell" style="padding-left: 32px;" data-om-id="8a35a1bb:942">
-        <div class="lbl" data-om-id="8a35a1bb:943">Taxa de aproveitamento</div>
-        <div class="val" data-om-id="8a35a1bb:944">2,43<span style="font-size: 0.55em; color: var(--ink-soft);" data-om-id="8a35a1bb:945"> %</span></div>
-        <div class="sub" data-om-id="8a35a1bb:946">124 selecionados de 5.093 identificados — 1 em cada 41 registros.</div>
-      </div>
-      <div class="cell" style="padding-left: 32px;" data-om-id="8a35a1bb:947">
-        <div class="lbl" data-om-id="8a35a1bb:948">Maior atrito</div>
-        <div class="val" data-om-id="8a35a1bb:949">−2.367</div>
-        <div class="sub" data-om-id="8a35a1bb:950">Etapa de título e resumos — onde a triagem semântica corta o ruído.</div>
-      </div>
+    <div class="anim-in d2" style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 32px;">
+      <img src="assets/metanalise/funil_prisma.png" alt="Funil PRISMA: de 5.093 registros a 466 estudos" style="max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; display: block;" />
     </div>
   </div>
-<div class="slide-progress"><div class="fill" style="--p:62.86%"></div></div><div class="slide-pagenum">23</div></section>
+</section>
 
 <!-- =========================== 17 · PRISMA =========================== -->
 <section data-label="17 PRISMA" data-chrome="on" data-chap="03 · Revisão Sistemática" data-foot="Fonte · autoria própria, com base em Page et al. (2021)" data-om-id="a0d9d662:352" data-screen-label="22 17 PRISMA" data-om-validate="no_overflowing_text,no_overlapping_text,slide_sized_text">
@@ -2993,7 +2766,7 @@ Portland</div><div data-om-id="jsx:/https:/8eac6e07-1d7c-4915-a2ce-17f32da2d6ab.
 
 
 <!-- =========================== 28 · CRONOGRAMA =========================== -->
-<section data-label="27 Resultados esperados" data-chrome="on" data-chap="07 · Resultados esperados" data-foot="Resultados esperados" data-om-id="a0d9d662:506" data-screen-label="32 27 Resultados esperados" data-om-validate="no_overflowing_text,no_overlapping_text,slide_sized_text" data-deck-slide="31" class="">
+<section data-label="27 Resultados esperados" data-chrome="on" data-chap="07 · Hipóteses" data-foot="Hipóteses da pesquisa" data-om-id="a0d9d662:506" data-screen-label="32 27 Resultados esperados" data-om-validate="no_overflowing_text,no_overlapping_text,slide_sized_text" data-deck-slide="31" class="">
   <div class="slide" data-om-id="a0d9d662:507">
     <div class="slide-header" data-om-id="a0d9d662:508">
       <div class="crumb anim-in" data-om-id="a0d9d662:509"></div>
@@ -3020,471 +2793,101 @@ Portland</div><div data-om-id="jsx:/https:/8eac6e07-1d7c-4915-a2ce-17f32da2d6ab.
 <div class="slide-progress" data-om-id="0af7d50e:2662"><div class="fill" style="--p: 91.43%;" data-om-id="0af7d50e:2663"></div></div><div class="slide-pagenum" data-om-id="4c69169a:379">35</div></section>
 
 <!-- =========================== 32b · FOREST PLOT SIMULADO =========================== -->
-<section data-label="32b Forest plot simulado" data-chrome="on" data-chap="07 · Resultados esperados" data-foot="Forest plot simulado · meta-análise multinível rma.mv (REML) · dados fictícios para ilustração">
-  <div class="slide" style="padding: 96px 100px 40px;">
-    <div class="slide-header" style="margin-bottom: 12px;">
+<section data-label="32a Resultados — indicadores" data-chrome="on" data-chap="07 · Resultados" data-foot="Metanálise · Fonte · autoria própria · kielima.com/metanalise">
+  <div class="slide" style="padding: 96px 100px 110px;">
+    <div class="slide-header" style="margin-bottom: 16px;">
       <div class="crumb anim-in"></div>
-      <div class="h1 anim-in d1">Forest plot — desfecho simulado.</div>
+      <div class="h1 anim-in d1">A base da metanálise.</div>
     </div>
-    <div class="anim-in d2" style="flex: 1; min-height: 0; display: flex; align-items: stretch; justify-content: center; gap: 18px; margin: 0 -40px;">
-      <img src="assets/forest_plot_A.svg" alt="Forest plot A — kg CO₂-eq / MPa" style="flex: 1; min-width: 0; height: 100%; object-fit: contain; display: block;" />
-      <img src="assets/forest_plot_B.svg" alt="Forest plot B — kg CO₂-eq / (MPa·ano)" style="flex: 1; min-width: 0; height: 100%; object-fit: contain; display: block;" />
+    <div class="anim-in d2" style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 32px;">
+      <img src="assets/metanalise/indicadores.png" alt="Indicadores: 466 artigos aceitos, 362 de melhor qualidade, pares resistência × CO₂, 398 estudos com par" style="max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; display: block;" />
+    </div>
+  </div>
+</section>
+
+<section data-label="32b Forest plot — classes" data-chrome="on" data-chap="07 · Resultados" data-foot="Modelo multinível rma.mv (REML) · estrato principal · Fonte · autoria própria · kielima.com/metanalise">
+  <div class="slide" style="padding: 96px 100px 110px;">
+    <div class="slide-header" style="margin-bottom: 16px;">
+      <div class="crumb anim-in"></div>
+      <div class="h1 anim-in d1">Quanto mais resistente, <em class="ital">menos CO₂ por MPa.</em></div>
+    </div>
+    <div class="anim-in d2" style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 32px;">
+      <img src="assets/metanalise/forest_classes_ci_principal.png" alt="Forest plot do ci por classe de resistência: UHPC, HPC e convencional" style="max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; display: block;" />
+    </div>
+  </div>
+</section>
+
+<section data-label="32c Dispersão fck × CO₂" data-chrome="on" data-chap="07 · Resultados" data-foot="Estrato principal · cor por classe de resistência · Fonte · autoria própria · kielima.com/metanalise">
+  <div class="slide" style="padding: 96px 100px 110px;">
+    <div class="slide-header" style="margin-bottom: 16px;">
+      <div class="crumb anim-in"></div>
+      <div class="h1 anim-in d1">CO₂ por m³ em função da resistência.</div>
+    </div>
+    <div class="anim-in d2" style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 32px;">
+      <img src="assets/metanalise/dispersao_fck_co2_principal.png" alt="Dispersão do CO₂ por m³ em função do fck, por classe de resistência" style="max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; display: block;" />
+    </div>
+  </div>
+</section>
+
+<section data-label="32d Forest plot — ligante" data-chrome="on" data-chap="07 · Resultados" data-foot="rma.mv (REML) · estrato principal · kielima.com/metanalise">
+  <div class="slide" style="padding: 96px 100px 110px;">
+    <div class="slide-header" style="margin-bottom: 16px;">
+      <div class="crumb anim-in"></div>
+      <div class="h1 anim-in d1">O tipo de <em class="ital">ligante.</em></div>
+    </div>
+    <div class="anim-in d2" style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 32px;">
+      <img src="assets/metanalise/forest_ligantes_ci_principal.png" alt="Forest plot do ci por tipo de ligante" style="max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; display: block;" />
+    </div>
+  </div>
+</section>
+
+<section data-label="32d2 Forest plot — reciclado" data-chrome="on" data-chap="07 · Resultados" data-foot="rma.mv (REML) · estrato principal · escória e cinza = reciclado">
+  <div class="slide" style="padding: 96px 100px 110px;">
+    <div class="slide-header" style="margin-bottom: 16px;">
+      <div class="crumb anim-in"></div>
+      <div class="h1 anim-in d1">O uso de <em class="ital">resíduos.</em></div>
+    </div>
+    <div class="anim-in d2" style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 32px;">
+      <img src="assets/metanalise/forest_reciclado_ci_principal.png" alt="Forest plot do ci com e sem insumo reciclado" style="max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; display: block;" />
+    </div>
+  </div>
+</section>
+
+<section data-label="32e Forest plot — ci_t" data-chrome="on" data-chap="07 · Resultados" data-foot="ci_t = ci ÷ vida útil · estrato principal · Fonte · autoria própria · kielima.com/metanalise">
+  <div class="slide" style="padding: 96px 100px 110px;">
+    <div class="slide-header" style="margin-bottom: 16px;">
+      <div class="crumb anim-in"></div>
+      <div class="h1 anim-in d1">Dividindo pela <em class="ital">vida útil.</em></div>
+    </div>
+    <div class="anim-in d2" style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 32px;">
+      <img src="assets/metanalise/forest_classes_cit_principal.png" alt="Forest plot do ci_t por classe de resistência" style="max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; display: block;" />
+    </div>
+  </div>
+</section>
+
+<section data-label="32f Mapa dos estudos" data-chrome="on" data-chap="07 · Resultados" data-foot="País do autor de correspondência · Fonte · autoria própria · kielima.com/metanalise">
+  <div class="slide" style="padding: 96px 100px 110px;">
+    <div class="slide-header" style="margin-bottom: 16px;">
+      <div class="crumb anim-in"></div>
+      <div class="h1 anim-in d1">De onde vêm os estudos.</div>
+    </div>
+    <div class="anim-in d2" style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 32px;">
+      <img src="assets/metanalise/mapa_paises.png" alt="Mapa dos países dos estudos aceitos" style="max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; display: block;" />
     </div>
   </div>
 </section>
 
 <!-- =========================== 29 · SUPERFÍCIE DE RESPOSTA — CO2 × DIST × VOL =========================== -->
-<section data-label="29 Superfície de resposta" data-chrome="on" data-chap="07 · Resultados esperados" data-foot="Superfície de resposta · dados fictícios para ilustração">
-  <style>
-    .surf3d-wrap {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: 1fr 400px;
-      gap: 56px;
-      align-items: stretch;
-    }
-    .surf3d-plot {
-      width: 100%;
-      height: 100%;
-      position: relative;
-    }
-    .surf3d-side {
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-      padding-top: 12px;
-    }
-    .surf3d-legend {
-      display: flex;
-      flex-direction: column;
-      border: 1px solid var(--rule);
-      background: var(--bg-paper);
-    }
-    .surf3d-legend .lg-title {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-      padding: 16px 20px 12px;
-      border-bottom: 1px solid var(--rule);
-    }
-    .surf3d-legend .lg-rows {
-      display: flex;
-      flex-direction: column;
-    }
-    .surf3d-legend .lg-row {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 10px 20px;
-      border-bottom: 1px solid var(--rule);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 22px;
-      color: var(--ink);
-    }
-    .surf3d-legend .lg-row:last-child { border-bottom: none; }
-    .surf3d-legend .sw {
-      width: 56px;
-      height: 22px;
-      flex: none;
-      border: 1px solid rgba(15,20,16,0.18);
-    }
-    .surf3d-vars {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      padding: 22px 24px;
-      background: var(--bg-paper);
-      border: 1px solid var(--rule);
-    }
-    .surf3d-vars .v {
-      display: flex;
-      align-items: baseline;
-      gap: 14px;
-      font-size: 22px;
-      color: var(--ink-soft);
-    }
-    .surf3d-vars .v .k {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--ink-mute);
-      min-width: 28px;
-    }
-    .surf3d-vars .v .n {
-      font-family: 'Newsreader', serif;
-      font-size: 28px;
-      color: var(--ink);
-    }
-    .surf3d-vars .v .u {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
-      color: var(--ink-mute);
-    }
-    .surf3d-pts {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 18px 24px;
-      border-left: 3px solid var(--green);
-    }
-    .surf3d-pts .row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
-      color: var(--ink-soft);
-    }
-    .surf3d-pts .dot {
-      width: 14px; height: 14px; border-radius: 50%;
-      background: #2563eb;
-      flex: none;
-    }
-    .surf3d-pts .ring {
-      width: 14px; height: 14px; border-radius: 50%;
-      background: transparent;
-      border: 2px solid #2563eb;
-      flex: none;
-      box-sizing: border-box;
-    }
-    /* Hide plotly's mode bar */
-    .surf3d-plot .modebar { display: none !important; }
-  </style>
-
-  <div class="slide" style="padding-bottom: 110px;">
-    <div class="slide-header" style="margin-bottom: 18px;">
+<section data-label="29 Superfície de resposta" data-chrome="on" data-chap="07 · Resultados" data-foot="Transporte A4 · fatores SIDAC · Fonte · autoria própria · kielima.com/metanalise">
+  <div class="slide" style="padding: 96px 100px 110px;">
+    <div class="slide-header" style="margin-bottom: 16px;">
       <div class="crumb anim-in"></div>
-      <div class="h1 anim-in d1">A <span style="color:green">parametrização</span> da ACV.</div>
+      <div class="h1 anim-in d1">O peso do <em class="ital">transporte até a obra.</em></div>
     </div>
-
-    <div class="surf3d-wrap">
-      <div id="surface-3d" class="surf3d-plot anim-in d2"></div>
-
-      <aside class="surf3d-side anim-in d3">
-        <div class="surf3d-legend">
-          <div class="lg-title">CO₂eq.a</div>
-          <div class="lg-rows">
-            <div class="lg-row"><span class="sw" style="background:#7a1f1f;"></span><span>&gt; 2.4</span></div>
-            <div class="lg-row"><span class="sw" style="background:#d83a2e;"></span><span>&lt; 2.1</span></div>
-            <div class="lg-row"><span class="sw" style="background:#f09a1f;"></span><span>&lt; 1.7</span></div>
-            <div class="lg-row"><span class="sw" style="background:#c7e02b;"></span><span>&lt; 1.3</span></div>
-            <div class="lg-row"><span class="sw" style="background:#4fb83a;"></span><span>&lt; 0.9</span></div>
-            <div class="lg-row"><span class="sw" style="background:#1f7a3f;"></span><span>&lt; 0.5</span></div>
-          </div>
-        </div>
-
-        <div class="surf3d-vars">
-          <div class="v"><span class="k">x</span><span class="n">Volume</span><span class="u">m³ · 30–300</span></div>
-          <div class="v"><span class="k">y</span><span class="n">Distância</span><span class="u">km · 50–250</span></div>
-          <div class="v"><span class="k">z</span><span class="n">Emissões</span><span class="u">kg CO₂eq/MPa.a</span></div>
-        </div>
-      </aside>
+    <div class="anim-in d2" style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 32px;">
+      <img src="assets/metanalise/a4_superficie.png" alt="Superfície de resposta do CO₂ com o transporte A4 em função da distância" style="max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; display: block;" />
     </div>
   </div>
-
-  <script>
-    (function initSurface3D() {
-      var SLIDE_SELECTOR = 'section[data-label="29 Superfície de resposta"]';
-      var rendered = false;
-      var rotateRaf = null;
-      var rotateAngle = null;
-      var rotateRadius = null;
-      var rotateZ = null;
-      var lastFrameTs = null;
-      // ~1 full revolution every 60s
-      var ROT_SPEED = (Math.PI * 2) / 60000;
-
-      function stopRotation() {
-        if (rotateRaf) {
-          cancelAnimationFrame(rotateRaf);
-          rotateRaf = null;
-        }
-        lastFrameTs = null;
-      }
-
-      function tick(ts) {
-        var el = document.getElementById('surface-3d');
-        var sec = document.querySelector(SLIDE_SELECTOR);
-        if (!el || !sec || !sec.classList.contains('active') || typeof Plotly === 'undefined') {
-          stopRotation();
-          return;
-        }
-        if (lastFrameTs == null) lastFrameTs = ts;
-        var dt = ts - lastFrameTs;
-        lastFrameTs = ts;
-        rotateAngle += ROT_SPEED * dt;
-        var ex = rotateRadius * Math.cos(rotateAngle);
-        var ey = rotateRadius * Math.sin(rotateAngle);
-        Plotly.relayout(el, {
-          'scene.camera.eye': { x: ex, y: ey, z: rotateZ }
-        });
-        rotateRaf = requestAnimationFrame(tick);
-      }
-
-      function startRotation() {
-        if (rotateRaf || rotateAngle == null) return;
-        lastFrameTs = null;
-        rotateRaf = requestAnimationFrame(tick);
-      }
-
-      function render() {
-        if (rendered) return;
-        var el = document.getElementById('surface-3d');
-        if (!el || typeof Plotly === 'undefined') return;
-        if (!el.clientWidth || !el.clientHeight) return;
-        rendered = true;
-
-        // Sampling grid
-        var nx = 40, ny = 40;
-        var xs = [], ys = [], zz = [];
-        for (var j = 0; j < ny; j++) {
-          var d = 50 + (250 - 50) * (j / (ny - 1)); // distância 50..250
-          ys.push(d);
-        }
-        for (var i = 0; i < nx; i++) {
-          var v = 30 + (300 - 30) * (i / (nx - 1)); // volume 30..300
-          xs.push(v);
-        }
-        // Z(v, d) approximating the reference image (bowl opening upward)
-        function zFn(v, d) {
-          var nv = (v - 30) / 270;
-          var nd = (d - 50) / 200;
-          return 0.30
-            + 1.20 * Math.pow(nv, 2)
-            + 1.05 * Math.pow(nd, 2)
-            + 0.30 * nv * nd;
-        }
-        for (var jj = 0; jj < ny; jj++) {
-          var row = [];
-          for (var ii = 0; ii < nx; ii++) {
-            row.push(zFn(xs[ii], ys[jj]));
-          }
-          zz.push(row);
-        }
-
-        // Discrete colorscale matching the legend (6 bands over z range 0.2 .. 2.6+)
-        var ZMIN = 0.2, ZMAX = 2.7;
-        function n(v) { return (v - ZMIN) / (ZMAX - ZMIN); }
-        var bands = [
-          { from: ZMIN, to: 0.5, c: '#1f7a3f' },
-          { from: 0.5,  to: 0.9, c: '#4fb83a' },
-          { from: 0.9,  to: 1.3, c: '#c7e02b' },
-          { from: 1.3,  to: 1.7, c: '#f09a1f' },
-          { from: 1.7,  to: 2.1, c: '#d83a2e' },
-          { from: 2.1,  to: ZMAX, c: '#7a1f1f' }
-        ];
-        var colorscale = [];
-        bands.forEach(function (b) {
-          colorscale.push([n(b.from), b.c]);
-          colorscale.push([n(b.to),   b.c]);
-        });
-
-        // Scatter "data points" — placeholder positions (filled = realised, open = projected)
-        var pts = [
-          { v: 290, d: 245, kind: 'fill' },
-          { v: 270, d: 230, kind: 'open' },
-          { v: 285, d: 215, kind: 'fill' },
-          { v: 170, d: 155, kind: 'open' },
-          { v: 170, d: 155, kind: 'open', dz: -0.35 },
-          { v: 80,  d: 110, kind: 'fill' },
-          { v: 55,  d: 90,  kind: 'fill' },
-          { v: 165, d: 55,  kind: 'open' },
-          { v: 280, d: 80,  kind: 'open' }
-        ];
-        var sx = [], sy = [], sz = [], sCol = [], sLine = [], sSym = [];
-        var lineSegs = { x: [], y: [], z: [] };
-        pts.forEach(function (p) {
-          var z = zFn(p.v, p.d) + (p.dz || 0);
-          sx.push(p.v); sy.push(p.d); sz.push(z);
-          if (p.kind === 'fill') { sCol.push('#1d4ed8'); sLine.push('#1d4ed8'); sSym.push('circle'); }
-          else { sCol.push('rgba(255,255,255,0)'); sLine.push('#1d4ed8'); sSym.push('circle-open'); }
-        });
-        // Drop-line on a central open pair (mimicking the vertical pair in the image)
-        lineSegs.x = [170, 170, null];
-        lineSegs.y = [155, 155, null];
-        lineSegs.z = [zFn(170, 155) + 0.05, zFn(170, 155) - 0.35, null];
-
-        var surface = {
-          type: 'surface',
-          x: xs,
-          y: ys,
-          z: zz,
-          colorscale: colorscale,
-          cmin: ZMIN,
-          cmax: ZMAX,
-          showscale: false,
-          contours: {
-            x: {
-              show: true,
-              color: 'rgba(15,20,16,0.55)',
-              width: 1,
-              start: 30, end: 300, size: (300 - 30) / 18,
-              highlight: false
-            },
-            y: {
-              show: true,
-              color: 'rgba(15,20,16,0.55)',
-              width: 1,
-              start: 50, end: 250, size: (250 - 50) / 14,
-              highlight: false
-            },
-            z: {
-              show: true,
-              usecolormap: false,
-              color: 'rgba(15,20,16,0.35)',
-              project: { z: true },
-              start: ZMIN, end: ZMAX, size: 0.4,
-              width: 1,
-              highlight: false
-            }
-          },
-          lighting: {
-            ambient: 0.78,
-            diffuse: 0.55,
-            specular: 0.15,
-            roughness: 0.85,
-            fresnel: 0.1
-          },
-          lightposition: { x: 1000, y: 1500, z: 2000 },
-          hoverinfo: 'skip',
-          opacity: 1.0
-        };
-
-        var scatter = {
-          type: 'scatter3d',
-          mode: 'markers',
-          x: sx, y: sy, z: sz,
-          marker: {
-            size: 7,
-            color: sCol,
-            symbol: sSym,
-            line: { color: sLine, width: 2 }
-          },
-          hoverinfo: 'skip'
-        };
-
-        var dropLine = {
-          type: 'scatter3d',
-          mode: 'lines',
-          x: lineSegs.x, y: lineSegs.y, z: lineSegs.z,
-          line: { color: '#1d4ed8', width: 3 },
-          hoverinfo: 'skip'
-        };
-
-        var layout = {
-          margin: { l: 0, r: 0, t: 0, b: 0 },
-          paper_bgcolor: 'rgba(0,0,0,0)',
-          plot_bgcolor: 'rgba(0,0,0,0)',
-          font: { family: 'Geist, sans-serif', size: 14, color: '#0f1410' },
-          showlegend: false,
-          scene: {
-            domain: { x: [0, 1], y: [0, 1] },
-            aspectmode: 'manual',
-            aspectratio: { x: 1.5, y: 1.2, z: 1.0 },
-            camera: {
-              eye: { x: 1.85, y: -1.65, z: 0.95 },
-              center: { x: 0, y: 0, z: -0.30 },
-              up: { x: 0, y: 0, z: 1 }
-            },
-            xaxis: {
-              title: { text: 'Volume de Material (m³)', font: { size: 18, family: 'Geist, sans-serif' } },
-              range: [30, 300],
-              tickvals: [30, 165, 300],
-              ticktext: ['30', '165', '300'],
-              tickfont: { size: 16, family: 'JetBrains Mono, monospace' },
-              showgrid: true,
-              gridcolor: 'rgba(15,20,16,0.18)',
-              gridwidth: 1,
-              nticks: 12,
-              zeroline: false,
-              showbackground: true,
-              backgroundcolor: 'rgba(248,248,248,0.85)',
-              showline: true,
-              linecolor: 'rgba(15,20,16,0.35)'
-            },
-            yaxis: {
-              title: { text: 'Distância (km)', font: { size: 18, family: 'Geist, sans-serif' } },
-              range: [50, 250],
-              tickvals: [50, 150, 250],
-              ticktext: ['50', '150', '250'],
-              tickfont: { size: 16, family: 'JetBrains Mono, monospace' },
-              showgrid: true,
-              gridcolor: 'rgba(15,20,16,0.18)',
-              gridwidth: 1,
-              nticks: 10,
-              zeroline: false,
-              showbackground: true,
-              backgroundcolor: 'rgba(248,248,248,0.85)',
-              showline: true,
-              linecolor: 'rgba(15,20,16,0.35)'
-            },
-            zaxis: {
-              title: { text: 'kg CO₂eq/MPa.a', font: { size: 18, family: 'Geist, sans-serif' } },
-              range: [0.2, 2.8],
-              tickvals: [0.2, 0.6, 1.0, 1.4, 1.8, 2.2, 2.6],
-              tickfont: { size: 16, family: 'JetBrains Mono, monospace' },
-              showgrid: true,
-              gridcolor: 'rgba(15,20,16,0.18)',
-              gridwidth: 1,
-              nticks: 8,
-              zeroline: false,
-              showbackground: true,
-              backgroundcolor: 'rgba(255,255,255,0.0)',
-              showline: true,
-              linecolor: 'rgba(15,20,16,0.35)'
-            }
-          }
-        };
-
-        var config = { displayModeBar: false, responsive: true };
-
-        Plotly.newPlot(el, [surface, scatter, dropLine], layout, config).then(function () {
-          // Initialise rotation state from the starting camera eye
-          var eye = layout.scene.camera.eye;
-          rotateRadius = Math.sqrt(eye.x * eye.x + eye.y * eye.y);
-          rotateAngle = Math.atan2(eye.y, eye.x);
-          rotateZ = eye.z;
-          startRotation();
-        });
-      }
-
-      // Render when slide becomes active (deck-stage adds .active class)
-      function maybeRender() {
-        var sec = document.querySelector(SLIDE_SELECTOR);
-        if (!sec) return;
-        if (sec.classList.contains('active')) {
-          if (!rendered) render();
-          else startRotation();
-        } else {
-          stopRotation();
-        }
-      }
-
-      // Observe class changes on the section
-      function observe() {
-        var sec = document.querySelector(SLIDE_SELECTOR);
-        if (!sec) return setTimeout(observe, 200);
-        new MutationObserver(maybeRender).observe(sec, { attributes: true, attributeFilter: ['class'] });
-        maybeRender();
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', observe);
-      } else {
-        observe();
-      }
-
-      // Re-render on window resize
-      window.addEventListener('resize', function () {
-        var el = document.getElementById('surface-3d');
-        if (el && rendered && typeof Plotly !== 'undefined') Plotly.Plots.resize(el);
-      });
-    })();
-  </script>
 </section>
 
 <section data-label="28 Cronograma" data-chrome="on" data-chap="08 · Cronograma" data-foot="2º semestre de 2026 · qualificação 02/jun · defesa dez/2026" data-om-id="a0d9d662:527" data-screen-label="33 28 Cronograma" data-om-validate="no_overflowing_text,no_overlapping_text,slide_sized_text" data-deck-slide="32" class="">
