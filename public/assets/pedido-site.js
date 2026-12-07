@@ -5,6 +5,7 @@
 
    A página é pública, por isso o botão só aparece para quem tem a chave de
    envio guardada neste navegador, ou quando o endereço traz ?pedido.
+   Na metanálise o botão fica sempre no topo (#pedido-botao, ícone de bug).
    A chave pede-se uma vez e fica em localStorage (kl-pedido-chave).
 
    Fora da plataforma Claude, o mesmo formulário serve: basta trocar FUNCAO
@@ -327,7 +328,17 @@
 
   var botao;
   function garantirBotao() {
-    if (botao || !visivel()) return;
+    if (botao) return;
+    /* Botão fixo no topo da página (ícone de bug), sempre visível
+       (Kiê, 07/12/2026). Sem ele, cai no botão flutuante antigo. */
+    var noTopo = document.getElementById('pedido-botao');
+    if (noTopo) {
+      botao = noTopo;
+      botao.addEventListener('click', abrir);
+      atualizarTitulo();
+      return;
+    }
+    if (!visivel()) return;
     botao = el('button', { type: 'button', id: 'pedido-botao', class: 'pedido-botao', title: t('botaoTitulo'), 'aria-label': t('botaoTitulo') }, [
       el('span', { class: 'pedido-botao-icone', 'aria-hidden': 'true', text: '!' }),
       el('span', { class: 'pedido-botao-texto', text: t('botao') })
@@ -335,6 +346,14 @@
     botao.addEventListener('click', abrir);
     document.body.appendChild(botao);
   }
+
+  function atualizarTitulo() {
+    if (!botao) return;
+    botao.title = t('botaoTitulo');
+    botao.setAttribute('aria-label', t('botaoTitulo'));
+  }
+  var seletor = document.getElementById('lang-select');
+  if (seletor) seletor.addEventListener('change', function () { setTimeout(atualizarTitulo, 0); });
 
   window.PedidoSite = { abrir: abrir, _imagens: function () { return imagens; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', garantirBotao);
