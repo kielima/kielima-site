@@ -68,19 +68,26 @@
   --grp-reciclado-sim: #cdeedc;
 }
 
+/* Kiê (2026-12-07): os filtros saíram da barra presa ao topo e foram para um
+   painel que abre no ícone de funil. Para o funil continuar à mão em qualquer
+   ponto da página, é a barra de cima que fica presa ao topo; ocupa a largura
+   toda (para tapar o que rola por baixo) com o conteúdo nas 1180 px. */
 .meta-topbar {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  padding: 28px clamp(24px, 5vw, 64px);
-  max-width: 1180px;
-  margin: 0 auto;
+  padding: 18px max(clamp(24px, 5vw, 64px), calc((100% - 1180px) / 2 + clamp(24px, 5vw, 64px)));
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
 }
 
 .meta-back {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   gap: 8px;
   font-family: var(--mono);
@@ -302,24 +309,62 @@
 
 /* ------------------------------------------- filtro da base do ligante */
 
-/* A barra fica presa ao topo ao percorrer a página, porque o filtro vale para
-   a página inteira (2026-09-28). */
+/* Os filtros valem para a página inteira (2026-09-28). Desde 2026-12-07 moram
+   num painel que desce do ícone de funil da barra de cima (pedido da Kiê). */
 .base-filter-bar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: max(clamp(24px, 5vw, 64px), calc((100% - 1180px) / 2 + clamp(24px, 5vw, 64px)));
+  z-index: 21;
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
   background: var(--bg);
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--ink-20);
+  border-radius: 4px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.base-filter-bar[hidden] {
+  display: none;
 }
 
 .base-filter-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 10px clamp(24px, 5vw, 64px);
+  padding: 14px 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 10px 16px;
+}
+
+/* No painel cada filtro ocupa uma linha, com o rótulo à frente. */
+.base-filter-bar .base-filter-group {
+  width: 100%;
+}
+
+/* Botão do funil: o desenho do botão de tema, com um ponto verde quando há
+   filtros diferentes dos de partida (o painel está fechado e não se vêem). */
+.filtros-botao {
+  position: relative;
+}
+
+.filtros-botao[aria-expanded="true"] {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.filtros-marca {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.filtros-marca[hidden] {
+  display: none;
 }
 
 .base-filter {
@@ -341,36 +386,34 @@
 
 @media (max-width: 560px) {
   .base-filter-inner {
-    padding: 8px 16px;
-    gap: 6px 10px;
+    padding: 10px 12px;
+    gap: 8px 10px;
   }
 
-  /* no telemóvel os dois botões ficam lado a lado; o rótulo e as contagens
-     escondem-se (as contagens continuam no KPI de pares e na legenda) */
-  .base-filter-inner .section-label,
+  .base-filter-bar {
+    right: 12px;
+  }
+
+  /* no telemóvel as contagens escondem-se (continuam no KPI de pares e na
+     legenda); o rótulo fica na sua linha com o (i) ao lado, e as opções
+     ocupam a linha de baixo */
   .base-filter .tier-n {
     display: none;
   }
 
-  /* sem o rótulo, o (i) passa para o fim da linha do seu filtro */
-  .filter-info-btn {
-    order: 1;
-  }
-
-  .base-filter-group {
-    width: 100%;
-    flex-wrap: nowrap;
+  .base-filter-inner .section-label {
+    flex: 1 1 auto;
   }
 
   .tier-filter.base-filter {
-    flex: 1 1 auto;
-    flex-wrap: nowrap;
-    gap: 8px;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 6px;
     min-width: 0;
   }
 
   .base-filter .tier-chip {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-width: 0;
     padding: 7px 10px;
     gap: 6px;

@@ -140,8 +140,8 @@ for (const fig of FIGURAS) {
   await page.goto(`${baseUrl}/metanalise/?agrup=${fig.agrup || 'classe'}`, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
     document.documentElement.setAttribute('data-theme', 'light');
-    const bar = document.getElementById('base-filter-bar');
-    if (bar) bar.style.position = 'static';     // a barra fixa não pode tapar o gráfico
+    const bar = document.querySelector('.meta-topbar');
+    if (bar) bar.style.position = 'static';     // a barra presa ao topo não pode tapar o gráfico
   });
   if (fig.antes) { await page.evaluate(fig.antes); await page.waitForTimeout(400); }
   const el = await page.$(fig.alvo);

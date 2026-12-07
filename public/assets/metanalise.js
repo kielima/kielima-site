@@ -229,6 +229,7 @@
       lead: 'Este painel acompanha, em tempo real, a extração de dados da revisão sistemática de literatura por trás da minha dissertação — comparando resistência à compressão e pegada de carbono em concretos de baixo carbono, agregado reciclado e UHPC. Os números mudam conforme a leitura de cada artigo avança.',
       navBack: '← kielima.com',
       navDb: 'Banco de dados',
+      navFiltros: 'Filtros',
       navPrisma: 'Fluxograma PRISMA',
       kpiFunilLabel: 'artigos aceitos (passaram as 4 etapas)',
       kpiQualidadeLabel: 'dos quais de melhor qualidade (≥ 4,0)',
@@ -268,7 +269,7 @@
       },
       tierLabel: 'ESTRATIFICAÇÃO POR QUALIDADE',
       tierTitle: 'Resultado principal × análise de sensibilidade',
-      tierP: 'A Etapa 4 pontua a qualidade de cada artigo aceite (0–7, sete itens). Os artigos com pontuação de 4,0 ou mais formam o resultado principal da metanálise; os abaixo de 4,0 continuam aceites, mas só entram na análise de sensibilidade. Ligue e desligue cada grupo na barra fixa do topo («Qualidade») para comparar.',
+      tierP: 'A Etapa 4 pontua a qualidade de cada artigo aceite (0–7, sete itens). Os artigos com pontuação de 4,0 ou mais formam o resultado principal da metanálise; os abaixo de 4,0 continuam aceites, mas só entram na análise de sensibilidade. Ligue e desligue cada grupo nos filtros (ícone de funil no topo, «Qualidade») para comparar.',
       tierPrincipal: 'Pontuação ≥ 4,0 — resultado principal',
       tierSensibilidade: 'Pontuação < 4,0 — só sensibilidade',
       tierBarLabel: 'QUALIDADE',
@@ -448,6 +449,7 @@
       lead: 'This dashboard tracks, in real time, the data extraction behind the systematic literature review under my dissertation — comparing compressive strength and carbon footprint across low-carbon, recycled-aggregate and ultra-high-performance (UHPC) concretes. The numbers change as each article gets read.',
       navBack: '← kielima.com',
       navDb: 'Database',
+      navFiltros: 'Filters',
       navPrisma: 'PRISMA flow',
       kpiFunilLabel: 'articles accepted (passed all 4 stages)',
       kpiQualidadeLabel: 'of which higher quality (≥ 4.0)',
@@ -487,7 +489,7 @@
       },
       tierLabel: 'QUALITY STRATIFICATION',
       tierTitle: 'Main result × sensitivity analysis',
-      tierP: "Stage 4 scores the quality of every accepted article (0-7, seven items). Articles scoring 4.0 or more form the meta-analysis's main result; those below 4.0 stay accepted, but only feed the sensitivity analysis. Toggle each group in the sticky bar at the top («Quality») to compare.",
+      tierP: "Stage 4 scores the quality of every accepted article (0-7, seven items). Articles scoring 4.0 or more form the meta-analysis's main result; those below 4.0 stay accepted, but only feed the sensitivity analysis. Toggle each group in the filters (funnel icon at the top, «Quality») to compare.",
       tierPrincipal: 'Score ≥ 4.0 — main result',
       tierSensibilidade: 'Score < 4.0 — sensitivity only',
       tierBarLabel: 'QUALITY',
@@ -667,6 +669,7 @@
       lead: '本面板实时展示我硕士论文所依托的系统性文献综述的数据提取进度——比较低碳混凝土、再生骨料混凝土与超高性能混凝土（UHPC）的抗压强度与碳足迹。数字会随着每篇文献的阅读而更新。',
       navBack: '← kielima.com',
       navDb: '数据库',
+      navFiltros: '筛选',
       navPrisma: 'PRISMA 流程图',
       kpiFunilLabel: '已通过全部4个阶段的入选文献',
       kpiQualidadeLabel: '其中质量较高（≥ 4.0）',
@@ -706,7 +709,7 @@
       },
       tierLabel: '质量分层',
       tierTitle: '主要结果 × 敏感性分析',
-      tierP: '第4阶段为每篇入选文献的质量打分（0-7分，七个项目）。得分 ≥ 4.0 的文献构成荟萃分析的主要结果；低于 4.0 的仍属入选文献，但只用于敏感性分析。在顶部固定栏（「质量」）中切换各组即可对比。',
+      tierP: '第4阶段为每篇入选文献的质量打分（0-7分，七个项目）。得分 ≥ 4.0 的文献构成荟萃分析的主要结果；低于 4.0 的仍属入选文献，但只用于敏感性分析。在顶部漏斗图标的筛选面板（「质量」）中切换各组即可对比。',
       tierPrincipal: '得分 ≥ 4.0 —— 主要结果',
       tierSensibilidade: '得分 < 4.0 —— 仅用于敏感性分析',
       tierBarLabel: '质量',
@@ -2726,6 +2729,9 @@
       var prismaLink = document.getElementById('prisma-link');
       prismaLink.setAttribute('aria-label', strings.navPrisma);
       prismaLink.setAttribute('title', strings.navPrisma);
+      var filtrosBtn = document.getElementById('filtros-botao');
+      filtrosBtn.setAttribute('aria-label', strings.navFiltros);
+      filtrosBtn.setAttribute('title', strings.navFiltros);
       [['base-info-btn', strings.baseInfoLabel], ['co2-info-btn', strings.co2InfoLabel]].forEach(function (b) {
         var btn = document.getElementById(b[0]);
         btn.setAttribute('aria-label', b[1]);
@@ -2761,6 +2767,47 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') fecharInfo(null);
   });
+
+  /* Painel dos filtros (Kiê, 2026-12-07): a barra de filtros saiu do corpo da
+     página e passou a um painel que desce do ícone de funil da barra de cima.
+     Fecha no mesmo botão, com Esc ou com um clique fora. Com o painel fechado,
+     um ponto verde no funil avisa que há filtros diferentes dos de partida. */
+  var filtrosBtn = document.getElementById('filtros-botao');
+  var filtrosPainel = document.getElementById('base-filter-bar');
+  var filtrosMarca = document.getElementById('filtros-marca');
+  function abrirFiltros(abrir) {
+    filtrosPainel.hidden = !abrir;
+    filtrosBtn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    if (!abrir) fecharInfo(null);
+  }
+  filtrosBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    abrirFiltros(filtrosPainel.hidden);
+  });
+  document.addEventListener('click', function (e) {
+    if (filtrosPainel.hidden) return;
+    if (!document.contains(e.target)) return;
+    if (e.target.closest('#base-filter-bar') || e.target.closest('#filtros-botao')) return;
+    abrirFiltros(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !filtrosPainel.hidden) {
+      abrirFiltros(false);
+      filtrosBtn.focus();
+    }
+  });
+  function marcarFiltros() {
+    var v = function (sel) { var el = document.querySelector(sel); return el ? el.value : null; };
+    var p = document.getElementById('tier-check-p');
+    var sChk = document.getElementById('tier-check-s');
+    var mudou = v('input[name="agrup"]:checked') !== 'classe' ||
+      v('input[name="base-filter"]:checked') !== 'todos' ||
+      v('input[name="co2-filter"]:checked') !== 'sem' ||
+      !(p && p.checked) || !(sChk && sChk.checked);
+    filtrosMarca.hidden = !mudou;
+  }
+  filtrosPainel.addEventListener('change', function () { setTimeout(marcarFiltros, 0); });
+  setTimeout(marcarFiltros, 0);
 
   /* Filtro da base do ligante: dois radios fixos no HTML. A escolha fica
      guardada no navegador (e pode vir no URL: ?base=portland). */

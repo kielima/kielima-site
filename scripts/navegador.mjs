@@ -267,6 +267,24 @@ const navegador = await chromium.launch({
   if (esmaecidos < 1) problemas.push('/metanalise/: clicar num chip de categoria não esmaeceu os outros pontos');
   await meta.pagina.click('.cat-chip'); // desliga o filtro de categoria antes do proximo teste
 
+  // Kiê (2026-12-07): os filtros moram num painel que abre no ícone de funil.
+  // Começa fechado; abre no funil; o ponto verde aparece quando um filtro muda.
+  const abrirFiltros = async () => {
+    if (await meta.pagina.evaluate(() => document.getElementById('base-filter-bar').hidden)) {
+      await meta.pagina.click('#filtros-botao');
+    }
+  };
+  const painel0 = await meta.pagina.evaluate(() => ({
+    fechado: document.getElementById('base-filter-bar').hidden,
+    marca: !document.getElementById('filtros-marca').hidden,
+  }));
+  if (!painel0.fechado) problemas.push('/metanalise/: o painel de filtros não começa fechado');
+  if (painel0.marca) problemas.push('/metanalise/: o funil marca filtros mudados sem nada mudado');
+  await abrirFiltros();
+  if (await meta.pagina.evaluate(() => document.getElementById('base-filter-bar').hidden)) {
+    problemas.push('/metanalise/: o funil não abriu o painel de filtros');
+  }
+
   // Desligar o estrato "sensibilidade" tem de reduzir os pontos e o KPI de pares.
   const paresAntes = await meta.pagina.evaluate(() => document.getElementById('kpi-pares').textContent);
   await meta.pagina.click('#tier-check-s');
@@ -285,6 +303,15 @@ const navegador = await chromium.launch({
   await meta.pagina.waitForTimeout(150);
   const pCheckedAinda = await meta.pagina.evaluate(() => document.getElementById('tier-check-p').checked);
   if (!pCheckedAinda) problemas.push('/metanalise/: foi possível desligar os dois estratos ao mesmo tempo');
+
+  // Com o «sensibilidade» desligado, o funil leva o ponto verde; Esc fecha o painel.
+  await meta.pagina.keyboard.press('Escape');
+  const painel1 = await meta.pagina.evaluate(() => ({
+    fechado: document.getElementById('base-filter-bar').hidden,
+    marca: !document.getElementById('filtros-marca').hidden,
+  }));
+  if (!painel1.fechado) problemas.push('/metanalise/: Esc não fechou o painel de filtros');
+  if (!painel1.marca) problemas.push('/metanalise/: o funil não marcou o filtro mudado');
 
   // Clicar numa família do "ci por família de material" tem de expandir o
   // forest plot com os estudos que a compõem, e recolher de novo ao clicar
@@ -364,6 +391,7 @@ const navegador = await chromium.launch({
   // ligante (4), reciclado (2) e família (8). As subfamílias abaixo só existem em «família».
   const nGrupos = {};
   for (const [a, n] of [['ligante', 4], ['reciclado', 2], ['familia', 8]]) {
+    await abrirFiltros();
     await meta.pagina.click(`label:has(#agrup-radio-${a})`);
     await meta.pagina.waitForTimeout(150);
     nGrupos[a] = await meta.pagina.evaluate(() => [
@@ -447,6 +475,7 @@ const navegador = await chromium.launch({
 
   // botões (i) da barra de filtros: abrem a nota do seu filtro, só uma de cada vez
   await meta.pagina.evaluate(() => window.scrollTo(0, 0));
+  await abrirFiltros();
   await meta.pagina.click('#base-info-btn');
   const info1 = await meta.pagina.evaluate(() => ({
     base: !document.getElementById('base-info').hidden && document.getElementById('base-info').textContent.length,
