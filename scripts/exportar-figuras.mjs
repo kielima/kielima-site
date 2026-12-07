@@ -17,9 +17,11 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
-const outDir = path.resolve(args.find((a) => !a.startsWith('--')) || 'figuras');
+const outDir = path.resolve(args.find((a, i) => !a.startsWith('--') && !['--url', '--so'].includes(args[i - 1])) || 'figuras');
 const urlIdx = args.indexOf('--url');
 let baseUrl = urlIdx >= 0 ? args[urlIdx + 1] : null;
+const soIdx = args.indexOf('--so');   // --so nome1,nome2: só essas figuras (o INDICE.md dessa corrida lista só elas)
+const so = soIdx >= 0 ? args[soIdx + 1].split(',') : null;
 
 const LARGURA_CSS = 1000;   // largura da página em px CSS
 const ESCALA = 2.5;         // 1000 × 2,5 = 2500 px; cobre 16 cm a 300 dpi e slides 1920 px
@@ -78,7 +80,67 @@ const FIGURAS = [
   { nome: 'mapa_paises', secao: 'Mapa de países (todos os Elegíveis)', alvo: '#mapa-wrap', svg: '#mapa-svg' },
   { nome: 'rede_citacoes', secao: 'Linha temporal de citações', alvo: '#rede-wrap', svg: '#rede-svg' },
   { nome: 'a4_superficie', secao: 'Transporte A4 — superfície', alvo: '#a4-plot3d' },
+  // versões para projetar (pedido da apresentação, 2026-12-07): letra ≥ 2 % da largura da imagem,
+  // isto é, ≥ 24 px quando a figura ocupa ~1700 px no slide. Nomes próprios: as do Word não mudam.
+  { nome: 'dispersao_fck_co2_principal_slide', secao: 'Dispersão fck × CO₂ — versão para slide (letra grande)', filtros: 'classe de resistência; só estrato principal', alvo: '#scatter-wrap', agrup: 'classe',
+    antes: () => { document.getElementById('tier-check-s').click(); }, slide: 'dispersao' },
+  { nome: 'a4_superficie_slide', secao: 'Transporte A4 — superfície, versão para slide (letra grande)', alvo: '#a4-plot3d', slide: 'a4' },
 ];
+
+/* Aumenta a letra de um gráfico já desenhado, só na cópia aberta pelo script.
+   dispersao: o SVG tem viewBox 760×460 e encolhe com a página; a letra passa a
+   18 unidades (~2,2 % da largura) e o viewBox ganha margem para os rótulos; a
+   legenda vai para baixo, em linha, com 22 px CSS (~2,4 % de 920 px).
+   a4: a superfície é Plotly; muda as fontes por relayout/restyle. */
+function aplicarSlide(tipo) {
+  if (tipo === 'dispersao') {
+    const st = document.createElement('style');
+    st.textContent = '#scatter-wrap .scatter-layout{grid-template-columns:1fr !important;gap:12px !important}'
+      + '#scatter-wrap .cat-legend{flex-direction:row !important;flex-wrap:wrap;justify-content:center;gap:4px 18px}'
+      + '#scatter-wrap .cat-chip{font-size:22px !important;padding:4px 6px !important;gap:10px !important}'
+      + '#scatter-wrap .cat-chip *{font-size:inherit !important}';
+    document.head.appendChild(st);
+    const svg = document.getElementById('scatter-svg');
+    const H = 460;
+    svg.querySelectorAll('text.scatter-axis-label').forEach((t) => {
+      t.style.fontSize = '18px';
+      t.style.fill = '#333333';
+      const y = parseFloat(t.getAttribute('y'));
+      if (t.getAttribute('transform')) {                      // título do eixo vertical
+        t.setAttribute('x', '-34');
+        t.setAttribute('transform', `rotate(-90 -34 ${y})`);
+      } else if (y === H - 1) {                               // título do eixo horizontal
+        t.setAttribute('y', String(H + 40));
+      } else if (y === H - 14) {                              // números do eixo horizontal
+        t.setAttribute('y', String(H + 8));
+      }
+    });
+    svg.querySelectorAll('circle.scatter-pt').forEach((c) => c.setAttribute('r', '4.2'));
+    svg.setAttribute('viewBox', '-62 0 836 512');
+  } else if (tipo === 'a4') {
+    /* No 3D o Plotly desenha os números dos eixos maiores do que o tamanho pedido
+       (perspectiva), por isso os números ficam a 15 e os títulos a 18; a barra de
+       cor (2D) leva 22. Eixo do volume só com as potências de 10 (10, 100, 1000):
+       os 2, 3, 5 intermédios encavalitavam-se com letra grande. */
+    const el = document.getElementById('a4-plot3d');
+    const cor = '#333333';
+    const dados = el.data.map((t) => JSON.parse(JSON.stringify(t)));
+    dados[0].colorbar = Object.assign({}, dados[0].colorbar, { thickness: 20, tickfont: { size: 22, color: cor } });
+    const lay = JSON.parse(JSON.stringify(el.layout));
+    ['xaxis', 'yaxis', 'zaxis'].forEach((k) => {
+      const a = lay.scene[k];
+      a.tickfont = { size: 15, color: cor };
+      a.title = Object.assign({}, a.title, { font: { size: 18, color: cor } });
+    });
+    lay.scene.xaxis.dtick = 1;
+    const eye = (lay.scene.camera && lay.scene.camera.eye) || { x: -1.55, y: -1.6, z: 0.85 };
+    lay.scene.camera = Object.assign({}, lay.scene.camera, { eye: { x: eye.x * 0.92, y: eye.y * 0.92, z: eye.z * 0.92 }, center: { x: 0, y: 0, z: -0.12 } });
+    lay.scene.domain = { x: [0, 0.86], y: [0, 1] };
+    dados[0].colorbar.x = 0.88;
+    el.style.height = Math.round(el.offsetHeight * 1.15) + 'px';
+    window.Plotly.react(el, dados, lay, { displayModeBar: false, responsive: true });
+  }
+}
 
 function servir(raiz) {
   const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
@@ -136,6 +198,7 @@ await ctx.addInitScript(() => {
 });
 const indice = [];
 for (const fig of FIGURAS) {
+  if (so && !so.includes(fig.nome)) continue;
   const page = await ctx.newPage();
   await page.goto(`${baseUrl}/metanalise/?agrup=${fig.agrup || 'classe'}`, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
@@ -148,6 +211,10 @@ for (const fig of FIGURAS) {
   if (!el) { console.warn(`! ${fig.nome}: ${fig.alvo} não encontrado`); await page.close(); continue; }
   await el.scrollIntoViewIfNeeded();
   await page.waitForTimeout(fig.nome.startsWith('a4') ? 2500 : 600);
+  if (fig.slide) {   // a superfície (Plotly) só é carregada quando a secção entra no ecrã
+    if (fig.slide === 'a4') await page.waitForFunction(() => window.Plotly && document.querySelector('#a4-plot3d .main-svg'), null, { timeout: 30000 });
+    await page.evaluate(aplicarSlide, fig.slide); await page.waitForTimeout(1500);
+  }
   await page.evaluate((sel) => { const e = document.querySelector(sel); e.style.background = '#ffffff'; }, fig.alvo);
   await el.screenshot({ path: path.join(outDir, `${fig.nome}.png`) });
   const ficheiros = [`${fig.nome}.png`];
