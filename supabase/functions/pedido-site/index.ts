@@ -3,7 +3,7 @@
 // O que faz, por ordem:
 //   1. Confere a chave de envio (header `x-pedido-chave` = secret PEDIDO_SITE_KEY).
 //      A página é pública; sem a chave, qualquer visitante criaria tarefas.
-//   2. Trava de volume: no máximo 5 pedidos em 10 minutos.
+//   2. Trava de volume: no máximo 15 pedidos em 10 minutos.
 //   3. Cria a tarefa no projeto «Site kielima.com» (produtividade.tasks,
 //      project_id = 'kielima-site'), com as tags `pedido-site` e `claude`.
 //   4. Guarda as imagens (até 3, PNG/JPEG/WebP, 3 MB cada) no bucket privado
@@ -149,7 +149,7 @@ Deno.serve(async (req) => {
   const dezMin = new Date(Date.now() - 10 * 60 * 1000).toISOString();
   const { count } = await admin.from('tasks').select('id', { count: 'exact', head: true })
     .eq('project_id', PROJETO).contains('tags', ['pedido-site']).gte('created_at', dezMin);
-  if ((count ?? 0) >= 5) return responder(429, { erro: 'Muitos pedidos seguidos. Espere uns minutos.' }, origem);
+  if ((count ?? 0) >= 15) return responder(429, { erro: 'Muitos pedidos seguidos. Espere uns minutos.' }, origem);
 
   // task_id = maior + 1, com duas tentativas se outro pedido ganhar o número.
   const hoje = hojeSP();
