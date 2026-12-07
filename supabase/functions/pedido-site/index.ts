@@ -12,9 +12,9 @@
 //      o app de tarefas já mostra e que a função `anexo-ler` já serve.
 //   5. Escreve na nota da tarefa um link assinado de cada imagem (válido 14 dias),
 //      para a sessão do Claude as abrir sem chave nenhuma.
-//   6. Acorda a tarefa agendada do Claude (ROTINA_URL + ROTINA_TOKEN). Vai só o
-//      número da tarefa, nunca o texto do pedido. Se falhar, a tarefa fica criada
-//      e a resposta diz que o disparo falhou.
+//   6. Acorda a tarefa agendada do Claude (ROTINA_URL + ROTINA_TOKEN), com corpo
+//      vazio (a tarefa lê os pedidos em aberto no Supabase). Se falhar, a tarefa
+//      fica criada e a resposta diz que o disparo falhou.
 //
 // Código-fonte versionado em kielima-site/supabase/functions/pedido-site/;
 // publicado no projeto Supabase app-produtividade com verify_jwt = false
@@ -209,7 +209,11 @@ Deno.serve(async (req) => {
           'anthropic-beta': 'experimental-cc-routine-2026-04-01',
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ text: `Pedido novo pelo botão da página da metanálise: tarefa #${taskId}.` }),
+        // Corpo vazio de propósito (07/12/2026): com "text" não vazio, a API responde 403
+        // «this project is paused» às tarefas que estão dentro de um Projeto — bug aberto da
+        // Anthropic (anthropics/claude-code#102874, #112401). A tarefa lê os pedidos no Supabase,
+        // por isso não precisa do número. Quando o bug for corrigido, pode voltar o text.
+        body: '{}',
       });
       disparo = r.ok ? 'ok' : `falhou-${r.status}`;
       if (!r.ok) console.error('pedido-site: disparo', r.status, (await r.text()).slice(0, 300));
