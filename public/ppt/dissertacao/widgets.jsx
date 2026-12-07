@@ -905,21 +905,19 @@ function WorldMap() {
    10. GANTT — schedule
    ============================================================ */
 function Gantt() {
-  const months = ['Jun 25', 'Jul 25', 'Ago 25', 'Set 25', 'Out 25', 'Nov 25', 'Dez 25'];
+  const months = ['Jun 26', 'Jul 26', 'Ago 26', 'Set 26', 'Out 26', 'Nov 26', 'Dez 26', 'Jan 27', 'Fev 27'];
   const tasks = [
-  { label: 'Qualificação', start: 0, end: 1, color: '#1f5a3a' },
-  { label: 'Protocolo PRISMA + extração', start: 0, end: 1, color: '#3ea568' },
-  { label: 'Meta-análise estatística', start: 0, end: 2, color: '#3ea568' },
-  { label: 'Modelagem do sistema ACV', start: 1, end: 3, color: '#0f1410' },
-  { label: 'Inventário do ciclo de vida', start: 2, end: 4, color: '#0f1410' },
-  { label: 'Análise de impacto + sensibilidade', start: 3, end: 5, color: '#f0a04b' },
-  { label: 'Comparações com outros materiais', start: 5, end: 6, color: '#f0a04b' },
-  { label: 'Escrita da dissertação', start: 0, end: 6, color: '#5a8a6a' },
-  { label: 'Defesa', start: 6, end: 7, color: '#1f5a3a' }];
+  { label: 'Qualificação (02/06)', start: 0, end: 1, color: '#1f5a3a' },
+  { label: 'Triagem PRISMA + extração', start: 0, end: 5, color: '#3ea568' },
+  { label: 'Metanálise estatística', start: 3, end: 6, color: '#f0a04b' },
+  { label: 'Análises de sensibilidade', start: 5, end: 7, color: '#f0a04b' },
+  { label: 'Escrita da dissertação', start: 0, end: 8, color: '#5a8a6a' },
+  { label: 'Depósito (18/01)', start: 7, end: 8, color: '#1f5a3a' },
+  { label: 'Defesa (17/02)', start: 8, end: 9, color: '#1f5a3a' }];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 12 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '520px repeat(7, 1fr)', gap: 4 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '460px repeat(9, 1fr)', gap: 4 }}>
         <div></div>
         {months.map((m) =>
         <div key={m} style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 28, color: 'rgba(15,20,16,0.55)', textAlign: 'center', letterSpacing: '0.05em' }}>{m}</div>
@@ -928,7 +926,7 @@ function Gantt() {
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
         {tasks.map((t, i) =>
         <div key={i} style={{
-          display: 'grid', gridTemplateColumns: '520px repeat(7, 1fr)', gap: 4,
+          display: 'grid', gridTemplateColumns: '460px repeat(9, 1fr)', gap: 4,
           alignItems: 'center',
           borderTop: '1px solid rgba(15,20,16,0.08)',
           paddingTop: 10
@@ -950,8 +948,7 @@ function Gantt() {
         {[
         { c: '#1f5a3a', l: 'Marcos' },
         { c: '#3ea568', l: 'RSL' },
-        { c: '#0f1410', l: 'ACV' },
-        { c: '#f0a04b', l: 'Análises' },
+                { c: '#f0a04b', l: 'Análises' },
         { c: '#5a8a6a', l: 'Escrita' }].
         map((g) =>
         <div key={g.l} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
