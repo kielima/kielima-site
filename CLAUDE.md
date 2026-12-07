@@ -125,9 +125,11 @@ Pedido da Kiê: um botão na página `/metanalise` para colar imagens e descreve
 um problema ou melhoria, que cria uma tarefa e acorda uma sessão do Claude
 para a implementar — como o botão de bug do SDT.
 
-- **Página**: `public/assets/pedido-site.js` + `.css`. O botão só aparece com a
-  chave de envio guardada no navegador (`kl-pedido-chave`) ou com `?pedido` no
-  endereço — a página é pública. Até 3 imagens (colar, arrastar ou escolher),
+- **Página**: `public/assets/pedido-site.js` + `.css`. Desde 07/12/2026 (Kiê:
+  «não quero ele escondido») o botão é um ícone de bug no topo, entre «banco de
+  dados» e o tema (`#pedido-botao` no `index.html`), sempre visível; quem não
+  tem a chave (`kl-pedido-chave`) escreve-a no primeiro envio. Sem esse botão
+  no HTML, o script cai no botão flutuante antigo (só com a chave ou `?pedido`). Até 3 imagens (colar, arrastar ou escolher),
   reduzidas a 1800 px em JPEG quando grandes. PT/EN/ZH no próprio arquivo.
 - **Back-end**: função `pedido-site` do Supabase (projeto app-produtividade,
   `verify_jwt = false`, fonte em `supabase/functions/pedido-site/`). Confere a
