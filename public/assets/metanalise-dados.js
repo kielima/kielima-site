@@ -269,31 +269,72 @@
     });
   }
 
+  /* Desenho aos poucos (07/12/2026, Kiê: «está travando a tela»). Com 2.143 linhas × 97 colunas,
+     desenhar tudo de uma vez criava ~418 mil nós e parava a página ~48 s (CPU 4× mais lenta).
+     Continua tudo numa só página, sem paginação: saem LOTE linhas e, quando o fim da tabela
+     chega perto do ecrã, as seguintes. Pesquisa, ordenação e contagem valem para todas. */
+  var LOTE = 100;
+  var mostradas = 0;
+  var sentinela = null;
+  var observador = null;
+
+  function linhaTr(i) {
+    var linha = banco.linhas[i];
+    var tr = document.createElement('tr');
+    tr.className = 'db-row';
+    tr.tabIndex = 0;
+    tr.setAttribute('data-i', i);
+    for (var c = 0; c < linha.length; c++) {
+      var td = document.createElement('td');
+      if (numerica[c]) td.className = 'is-num';
+      var div = document.createElement('div');
+      div.className = 'db-cell';
+      div.textContent = textoCelula(linha[c]);
+      td.appendChild(div);
+      tr.appendChild(td);
+    }
+    return tr;
+  }
+
+  function maisLinhas() {
+    var fim = Math.min(visiveis.length, mostradas + LOTE);
+    if (fim <= mostradas) return;
+    var frag = document.createDocumentFragment();
+    for (var k = mostradas; k < fim; k++) frag.appendChild(linhaTr(visiveis[k]));
+    mostradas = fim;
+    if (sentinela && sentinela.parentNode) el.body.insertBefore(frag, sentinela);
+    else el.body.appendChild(frag);
+    if (mostradas >= visiveis.length && sentinela && sentinela.parentNode) {
+      sentinela.parentNode.removeChild(sentinela);
+    } else if (observador && sentinela) {
+      // Observar de novo: se a sentinela continua à vista depois do lote, chega outro aviso.
+      observador.unobserve(sentinela);
+      observador.observe(sentinela);
+    }
+  }
+
   function desenharCorpo() {
     el.body.textContent = '';
+    mostradas = 0;
     var total = banco.linhas.length;
     var n = visiveis.length;
-
-    var frag = document.createDocumentFragment();
-    for (var k = 0; k < n; k++) {
-      var linha = banco.linhas[visiveis[k]];
-      var tr = document.createElement('tr');
-      tr.className = 'db-row';
-      tr.tabIndex = 0;
-      tr.setAttribute('data-i', visiveis[k]);
-      for (var c = 0; c < linha.length; c++) {
-        var td = document.createElement('td');
-        var v = linha[c];
-        if (numerica[c]) td.className = 'is-num';
-        var div = document.createElement('div');
-        div.className = 'db-cell';
-        div.textContent = textoCelula(v);
-        td.appendChild(div);
-        tr.appendChild(td);
+    if (!sentinela) {
+      sentinela = document.createElement('tr');
+      sentinela.className = 'db-sentinela';
+      sentinela.setAttribute('aria-hidden', 'true');
+      var td = document.createElement('td');
+      td.colSpan = banco.colunas.length;
+      sentinela.appendChild(td);
+      if ('IntersectionObserver' in window) {
+        observador = new IntersectionObserver(function (ents) {
+          if (ents.some(function (e) { return e.isIntersecting; })) maisLinhas();
+        }, { rootMargin: '800px 0px' });
+        observador.observe(sentinela);
       }
-      frag.appendChild(tr);
     }
-    el.body.appendChild(frag);
+    el.body.appendChild(sentinela);
+    if (observador) { observador.unobserve(sentinela); maisLinhas(); }
+    else { LOTE = Infinity; maisLinhas(); }
 
     el.status.textContent = n === 0 ? strings.empty : '';
     el.count.textContent = strings.count(n, total);

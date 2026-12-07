@@ -539,30 +539,41 @@ const navegador = await chromium.launch({
   const nColunas = JSON.parse(await readFile(join(PUBLICO, 'metanalise/dados/banco.json'), 'utf8')).colunas.length;
   await conferirIdiomas(db, { '#db-head th': nColunas });
 
-  // Todas as linhas numa só página, sem paginação: a tabela tem de mostrar
-  // o banco inteiro de uma vez.
+  // Todas as linhas numa só página, sem paginação, mas desenhadas aos poucos
+  // (07/12/2026: desenhar as ~2.100 × 97 células de uma vez travava a página).
+  // A contagem diz o total; rolar a tabela até ao fim tem de trazer todas.
   const totalLinhas = await db.pagina.evaluate(async () =>
     (await (await fetch('/metanalise/dados/banco.json')).json()).linhas.length
   );
-  const mostradas = await db.pagina.evaluate(() => document.querySelectorAll('#db-body tr').length);
-  if (mostradas !== totalLinhas) {
-    problemas.push(`/metanalise/dados/: a tabela mostra ${mostradas} linhas, esperado ${totalLinhas} (todas)`);
+  const linhasDom = () => db.pagina.evaluate(() => document.querySelectorAll('#db-body tr.db-row').length);
+  const contagem = () => db.pagina.evaluate(() => document.getElementById('db-count').textContent);
+  const primeiras = await linhasDom();
+  if (!(primeiras >= 1 && primeiras <= 200)) {
+    problemas.push(`/metanalise/dados/: o primeiro lote devia ter até 200 linhas, tem ${primeiras}`);
+  }
+  if (!(await contagem()).includes(String(totalLinhas))) {
+    problemas.push(`/metanalise/dados/: a contagem não diz o total de ${totalLinhas} linhas («${await contagem()}»)`);
+  }
+  for (let i = 0; i < 80 && (await linhasDom()) < totalLinhas; i++) {
+    await db.pagina.evaluate(() => { const s = document.getElementById('db-scroll'); s.scrollTop = s.scrollHeight; });
+    await db.pagina.waitForTimeout(150);
+  }
+  const todas = await linhasDom();
+  if (todas !== totalLinhas) {
+    problemas.push(`/metanalise/dados/: rolar até ao fim mostrou ${todas} linhas, esperado ${totalLinhas} (todas)`);
   }
 
-  // Pesquisar tem de filtrar as linhas; limpar a pesquisa, voltar a todas.
-  // Espera condicional, não um tempo fixo: no runner do CI filtrar e redesenhar
-  // as ~2.100 linhas pode passar dos 400 ms (falha de 2026-10-16, PR #145).
+  // Pesquisar tem de filtrar as linhas; limpar a pesquisa, voltar ao total.
   await db.pagina.fill('#db-search', 'monorail');
-  await db.pagina.waitForFunction((n) => document.querySelectorAll('#db-body tr').length < n, totalLinhas, { timeout: 10000 }).catch(() => {});
-  const filtradas = await db.pagina.evaluate(() => document.querySelectorAll('#db-body tr').length);
-  if (!(filtradas >= 1 && filtradas < totalLinhas)) {
-    problemas.push(`/metanalise/dados/: a pesquisa não filtrou as linhas (ficaram ${filtradas})`);
+  await db.pagina.waitForFunction((n) => !document.getElementById('db-count').textContent.startsWith(n + ' '), totalLinhas, { timeout: 10000 }).catch(() => {});
+  const filtradas = await linhasDom();
+  if (!(filtradas >= 1 && filtradas < totalLinhas) || !(await contagem()).includes(' de ')) {
+    problemas.push(`/metanalise/dados/: a pesquisa não filtrou as linhas (ficaram ${filtradas}, «${await contagem()}»)`);
   }
   await db.pagina.fill('#db-search', '');
-  await db.pagina.waitForFunction((n) => document.querySelectorAll('#db-body tr').length === n, totalLinhas, { timeout: 10000 }).catch(() => {});
-  const deVolta = await db.pagina.evaluate(() => document.querySelectorAll('#db-body tr').length);
-  if (deVolta !== totalLinhas) {
-    problemas.push(`/metanalise/dados/: limpar a pesquisa não voltou a mostrar todas as linhas (${deVolta})`);
+  await db.pagina.waitForFunction(() => !document.getElementById('db-count').textContent.includes(' de '), null, { timeout: 10000 }).catch(() => {});
+  if ((await contagem()).includes(' de ') || !(await linhasDom())) {
+    problemas.push(`/metanalise/dados/: limpar a pesquisa não voltou a todas as linhas («${await contagem()}»)`);
   }
 
   // Ordenar por fck_mpa, do maior para o menor: a primeira linha tem de ser
@@ -577,7 +588,7 @@ const navegador = await chromium.launch({
     await botao.click();
     await db.pagina.waitForTimeout(200);
     const valores = await db.pagina.evaluate((c) =>
-      [...document.querySelectorAll('#db-body tr')]
+      [...document.querySelectorAll('#db-body tr.db-row')]
         .map((tr) => parseFloat(tr.children[c].textContent))
         .filter((v) => !Number.isNaN(v)), colFck);
     if (!valores.length || valores[0] !== Math.max(...valores)) {
@@ -588,7 +599,7 @@ const navegador = await chromium.launch({
   // Clicar numa linha abre a ficha técnica do artigo; Escape fecha-a.
   await db.pagina.fill('#db-search', '');
   await db.pagina.waitForTimeout(400);
-  await db.pagina.click('#db-body tr:first-child');
+  await db.pagina.click('#db-body tr.db-row');
   await db.pagina.waitForTimeout(200);
   const ficha = await db.pagina.evaluate(() => ({
     aberta: !document.getElementById('db-modal').hidden,
