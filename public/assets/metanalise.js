@@ -287,6 +287,7 @@
       scatterP: '{N} pares comparáveis por m³ de material — traços/formulações cujo valor absoluto de CO₂ e resistência à compressão são publicados pelo próprio artigo, na mesma tabela. Totais de estrutura inteira (edifício, ponte) ficam fora, por não terem a mesma unidade de análise.',
       scatterXLabel: 'resistência à compressão (MPa)',
       scatterYLabel: 'CO₂ (kg/m³)',
+      scatterTroca: 'inverter eixos x e y',
       forestTitle: 'ci por {g}',
       forestAxisCi: 'ci, kg CO₂-eq/(m³·MPa)',
       forestAxisCit: 'ci_t, kg CO₂-eq/(m³·MPa·ano)',
@@ -299,6 +300,8 @@
       forestP_citm: 'Sensibilidade: vida útil média da família só com os valores calculados pelos próprios estudos (modelo ou ensaio de durabilidade).',
       forestP_citn: 'Sensibilidade: vida útil média da família só com valores de norma (a declarada ou citada por norma e, sem ela, a norma conforme a aplicação).',
       forestMetricCi: 'ci',
+      forestMetricLabel: 'Indicador do gráfico ci',
+      leadInfoLabel: 'Sobre este painel',
       forestMetricCit: 'ci_t (hierarquia)',
       forestMetric_citf: 'ci_t · média da família',
       forestMetric_citm: 'ci_t · família, só modelos',
@@ -433,6 +436,7 @@
       a4ZLabel: 'eixo vertical',
       a4Z_ci: 'ci do modelo',
       a4Z_total: 'A4 total da obra',
+      a4Orbita: 'girar o gráfico',
       a4EixoVol: 'volume da obra (m³)',
       a4EixoDist: 'distância (km)',
       a4EixoZci: 'ci do modelo',
@@ -507,6 +511,7 @@
       scatterP: '{N} comparable per-m³ pairs — mixes/formulations whose absolute CO₂ value and compressive strength are published by the article itself, in the same table. Whole-structure totals (a building, a bridge) are left out, since they are not the same unit of analysis.',
       scatterXLabel: 'compressive strength (MPa)',
       scatterYLabel: 'CO₂ (kg/m³)',
+      scatterTroca: 'swap x and y axes',
       forestTitle: 'ci by {g}',
       forestAxisCi: 'ci, kg CO₂-eq/(m³·MPa)',
       forestAxisCit: 'ci_t, kg CO₂-eq/(m³·MPa·year)',
@@ -519,6 +524,8 @@
       forestP_citm: 'Sensitivity: mean service life of the family using only values computed by the studies themselves (durability model or test).',
       forestP_citn: 'Sensitivity: mean service life of the family using only standard-based values (stated or cited from a standard and, otherwise, the standard for the application).',
       forestMetricCi: 'ci',
+      forestMetricLabel: 'ci chart indicator',
+      leadInfoLabel: 'About this dashboard',
       forestMetricCit: 'ci_t (hierarchy)',
       forestMetric_citf: 'ci_t · family mean',
       forestMetric_citm: 'ci_t · family, models only',
@@ -653,6 +660,7 @@
       a4ZLabel: 'vertical axis',
       a4Z_ci: 'model ci',
       a4Z_total: 'total A4 of the job',
+      a4Orbita: 'rotate the chart',
       a4EixoVol: 'job volume (m³)',
       a4EixoDist: 'distance (km)',
       a4EixoZci: 'model ci',
@@ -727,6 +735,7 @@
       scatterP: '{N} 对可比的每立方米数据——配合比/配方，其CO₂绝对值与抗压强度由文章本身在同一表格中公布。整体结构（建筑、桥梁）的总量不计入，因为它们的分析单位不同。',
       scatterXLabel: '抗压强度（MPa）',
       scatterYLabel: 'CO₂（kg/m³）',
+      scatterTroca: '交换 x 轴和 y 轴',
       forestTitle: '各{g}的ci指标',
       forestAxisCi: 'ci，kg CO₂-eq/(m³·MPa)',
       forestAxisCit: 'ci_t，kg CO₂-eq/(m³·MPa·年)',
@@ -739,6 +748,8 @@
       forestP_citm: '敏感性分析：该类别仅用研究自身计算（耐久性模型或试验）得到的平均使用年限。',
       forestP_citn: '敏感性分析：该类别仅用基于标准的平均使用年限（声明或引用的标准值，否则按应用场景取标准值）。',
       forestMetricCi: 'ci',
+      forestMetricLabel: 'ci图指标',
+      leadInfoLabel: '关于本面板',
       forestMetricCit: 'ci_t（层级）',
       forestMetric_citf: 'ci_t · 类别平均',
       forestMetric_citm: 'ci_t · 类别，仅模型',
@@ -873,6 +884,7 @@
       a4ZLabel: '纵轴',
       a4Z_ci: '模型ci',
       a4Z_total: '工程A4总量',
+      a4Orbita: '旋转图表',
       a4EixoVol: '工程方量（m³）',
       a4EixoDist: '距离（km）',
       a4EixoZci: '模型ci',
@@ -1117,7 +1129,10 @@
   }
 
   function renderFunnel(strings, lang) {
+    /* O funil em lista saiu da página (pedido #2016, Kiê, 2026-12-07: «já tem
+       um funil, pode deixar só o de cima»); fica só o trapézio. */
     var list = document.getElementById('funnel-list');
+    if (!list) return;
     list.textContent = '';
     var base = FUNNEL[0].n;
 
@@ -1337,6 +1352,7 @@
   /* ----------------------------------------------------- gráfico: dispersão */
 
   var activeCat = null; // null = todas visíveis
+  var scatterTroca = false; // eixos trocados (#2021)
 
   function renderScatter(strings) {
     var svg = document.getElementById('scatter-svg');
@@ -1346,24 +1362,26 @@
     var padL = 58, padR = 14, padT = 14, padB = 34;
     var innerW = W - padL - padR, innerH = H - padT - padB;
 
-    var maxX = 220, maxY = 4500, minY = -450;
-
-    function x(v) { return padL + (Math.min(v, maxX) / maxX) * innerW; }
-    function y(v) { return padT + innerH - ((Math.min(v, maxY) - minY) / (maxY - minY)) * innerH; }
+    /* Eixos trocáveis (pedido #2021, Kiê, 2026-12-07): a caixa «inverter
+       eixos» põe o CO₂ no eixo horizontal e a resistência no vertical. */
+    var eRes = { min: 0, max: 220, ticks: [0, 50, 100, 150, 200], lab: strings.scatterXLabel, i: 0 };
+    var eCo2 = { min: -450, max: 4500, ticks: [0, 1125, 2250, 3375, 4500], lab: strings.scatterYLabel, i: 1 };
+    var ex = scatterTroca ? eCo2 : eRes, ey = scatterTroca ? eRes : eCo2;
+    function lim(e, v) { return Math.max(e.min, Math.min(v, e.max)); }
+    function x(v) { return padL + ((lim(ex, v) - ex.min) / (ex.max - ex.min)) * innerW; }
+    function y(v) { return padT + innerH - ((lim(ey, v) - ey.min) / (ey.max - ey.min)) * innerH; }
 
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 
     // grade + eixos
-    var xt = [0, 50, 100, 150, 200];
-    xt.forEach(function (v) {
+    ex.ticks.forEach(function (v) {
       var xx = x(v);
       svg.appendChild(svgEl('line', { x1: xx, x2: xx, y1: padT, y2: padT + innerH, class: 'scatter-grid-line' }));
       var lbl = svgEl('text', { x: xx, y: H - 14, class: 'scatter-axis-label', 'text-anchor': 'middle' });
-      lbl.textContent = v;
+      lbl.textContent = fmtInt(v, curLang);
       svg.appendChild(lbl);
     });
-    var yt = [0, 1125, 2250, 3375, 4500];
-    yt.forEach(function (v) {
+    ey.ticks.forEach(function (v) {
       var yy = y(v);
       svg.appendChild(svgEl('line', { x1: padL, x2: W - padR, y1: yy, y2: yy, class: 'scatter-grid-line' }));
       var lbl = svgEl('text', { x: padL - 6, y: yy + 3, class: 'scatter-axis-label', 'text-anchor': 'end' });
@@ -1372,14 +1390,14 @@
     });
 
     var xLabel = svgEl('text', { x: padL + innerW / 2, y: H - 1, class: 'scatter-axis-label', 'text-anchor': 'middle' });
-    xLabel.textContent = strings.scatterXLabel;
+    xLabel.textContent = ex.lab;
     svg.appendChild(xLabel);
 
     var yLabel = svgEl('text', {
       x: 12, y: padT + innerH / 2, class: 'scatter-axis-label', 'text-anchor': 'middle',
       transform: 'rotate(-90 12 ' + (padT + innerH / 2) + ')'
     });
-    yLabel.textContent = strings.scatterYLabel;
+    yLabel.textContent = ey.lab;
     svg.appendChild(yLabel);
 
     var tooltip = document.getElementById('scatter-tooltip');
@@ -1388,7 +1406,7 @@
     currentData().forEach(function (d) {
       var cat = grupoDe(d);
       if (!cat) return;
-      var cx = x(d[0]), cy = y(d[1]);
+      var cx = x(d[ex.i]), cy = y(d[ey.i]);
       var c = svgEl('circle', {
         cx: cx, cy: cy, r: 3.4,
         fill: corGrupo(cat),
@@ -2696,7 +2714,67 @@
     Plotly.react(el, [surf, ponto], layout, { displayModeBar: false, responsive: true });
     el.setAttribute('aria-label', ztit + ' × ' + strings.a4EixoVol + ' × ' + strings.a4EixoDist);
     msg.textContent = '';
+    a4Orbita.ligar(el);
   }
+
+  /* Órbita da superfície (pedido #2020, Kiê, 2026-12-07): a câmara dá a volta
+     ao gráfico, como na superfície de resposta da apresentação (uma volta por
+     minuto, à mesma altura). Pára enquanto a pessoa mexe no gráfico e volta
+     4 s depois; pára fora do ecrã; não gira com «reduzir movimento» do sistema
+     (é o que a exportação das figuras usa, para o ângulo não mudar) nem com a
+     caixa «girar» desligada. */
+  var a4Orbita = (function () {
+    var VOLTA_MS = 60000, PAUSA_MS = 4000;
+    var el = null, raf = null, ultimo = null, visivel = false, mexendoAte = 0, ligada = true;
+    var semMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function pode() { return el && ligada && !semMovimento && visivel && window.Plotly; }
+    function parar() { if (raf) cancelAnimationFrame(raf); raf = null; ultimo = null; }
+    function passo(ts) {
+      raf = null;
+      if (!pode()) { ultimo = null; return; }
+      if (ts < mexendoAte) { ultimo = null; raf = requestAnimationFrame(passo); return; }
+      if (ultimo == null) ultimo = ts;
+      var dt = ts - ultimo;
+      if (dt >= 33) {                       // ~30 quadros por segundo bastam
+        ultimo = ts;
+        var cam = el._fullLayout && el._fullLayout.scene && el._fullLayout.scene.camera;
+        if (cam && cam.eye) {
+          var r = Math.sqrt(cam.eye.x * cam.eye.x + cam.eye.y * cam.eye.y);
+          var a = Math.atan2(cam.eye.y, cam.eye.x) + (Math.PI * 2) * dt / VOLTA_MS;
+          Plotly.relayout(el, { 'scene.camera.eye': { x: r * Math.cos(a), y: r * Math.sin(a), z: cam.eye.z } });
+        }
+      }
+      raf = requestAnimationFrame(passo);
+    }
+    function seguir() { if (!raf && pode()) raf = requestAnimationFrame(passo); }
+    function mexeu() { mexendoAte = performance.now() + PAUSA_MS; }
+    return {
+      ligar: function (alvo) {
+        if (el !== alvo) {
+          el = alvo;
+          ['pointerdown', 'wheel', 'touchstart'].forEach(function (ev) {
+            el.addEventListener(ev, mexeu, { passive: true });
+          });
+          if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (es) {
+              visivel = es.some(function (e) { return e.isIntersecting; });
+              if (visivel) seguir(); else parar();
+            }).observe(el);
+          } else visivel = true;
+          var cb = document.getElementById('a4-orbita');
+          if (cb) {
+            cb.checked = !semMovimento;
+            ligada = cb.checked;
+            cb.addEventListener('change', function () {
+              ligada = cb.checked;
+              if (ligada) { semMovimento = false; mexendoAte = 0; seguir(); } else parar();
+            });
+          }
+        }
+        seguir();
+      }
+    };
+  })();
 
   function renderAll(strings, lang) {
     curLang = lang;
@@ -2732,7 +2810,7 @@
       var filtrosBtn = document.getElementById('filtros-botao');
       filtrosBtn.setAttribute('aria-label', strings.navFiltros);
       filtrosBtn.setAttribute('title', strings.navFiltros);
-      [['base-info-btn', strings.baseInfoLabel], ['co2-info-btn', strings.co2InfoLabel]].forEach(function (b) {
+      [['base-info-btn', strings.baseInfoLabel], ['co2-info-btn', strings.co2InfoLabel], ['lead-info-btn', strings.leadInfoLabel]].forEach(function (b) {
         var btn = document.getElementById(b[0]);
         btn.setAttribute('aria-label', b[1]);
         btn.setAttribute('title', b[1]);
@@ -2744,7 +2822,7 @@
 
   /* Botões (i) da barra de filtros (Kiê, 2026-10-16): cada um abre a nota do
      seu filtro por baixo da barra; só uma fica aberta de cada vez. */
-  var infoBtns = ['base-info-btn', 'co2-info-btn'].map(function (id) { return document.getElementById(id); });
+  var infoBtns = ['base-info-btn', 'co2-info-btn', 'lead-info-btn'].map(function (id) { return document.getElementById(id); });
   function fecharInfo(excepto) {
     infoBtns.forEach(function (b) {
       if (b === excepto) return;
@@ -2803,6 +2881,7 @@
     var mudou = v('input[name="agrup"]:checked') !== 'classe' ||
       v('input[name="base-filter"]:checked') !== 'todos' ||
       v('input[name="co2-filter"]:checked') !== 'sem' ||
+      v('input[name="forest-metric"]:checked') !== 'ci' ||
       !(p && p.checked) || !(sChk && sChk.checked);
     filtrosMarca.hidden = !mudou;
   }
@@ -2862,6 +2941,11 @@
     }, { rootMargin: '300px' });
     io.observe(el);
   })();
+
+  document.getElementById('scatter-troca').addEventListener('change', function (e) {
+    scatterTroca = e.target.checked;
+    renderScatter(i18n.strings());
+  });
 
   /* Agrupamento (classe / ligante / reciclado / família): radios fixos no HTML (?agrup= no URL). */
   Object.keys(AGRUPS).forEach(function (a) {

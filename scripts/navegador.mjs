@@ -358,6 +358,8 @@ const navegador = await chromium.launch({
 
   // Kiê (2026-10-16): o botão ci / ci_t troca o indicador do forest por família;
   // no modo ci_t só entram os pares com vida útil declarada.
+  // Kiê (2026-12-07, #2019): esta escolha passou ao painel dos filtros (funil).
+  await abrirFiltros();
   await meta.pagina.click('#forest-radio-cit');
   await meta.pagina.waitForTimeout(150);
   const cit = await meta.pagina.evaluate(() => ({
@@ -373,6 +375,7 @@ const navegador = await chromium.launch({
   // F33 (Kiê, 2026-10-17): as três sensibilidades do ci_t (vida média da família) também cobrem todos os pares
   const globais = {};
   for (const m of ['citf', 'citm', 'citn']) {
+    await abrirFiltros();
     await meta.pagina.click(`#forest-radio-${m}`);
     await meta.pagina.waitForTimeout(150);
     globais[m] = await meta.pagina.evaluate(() => ({
@@ -384,8 +387,31 @@ const navegador = await chromium.launch({
   if (new Set(Object.values(globais).map((g) => g.valor)).size < 2 || Object.values(globais).some((g) => g.heads < 2 || g.n !== 0)) {
     problemas.push(`/metanalise/: as sensibilidades do ci_t (média da família) não deram valores próprios (${JSON.stringify(globais)})`);
   }
+  await abrirFiltros();
   await meta.pagina.click('#forest-radio-ci');
   await meta.pagina.waitForTimeout(150);
+
+  // Pedidos do botão da página (Kiê, 2026-12-07): #2015 abertura num (i) junto do
+  // título; #2016 só o funil de cima; #2021 «inverter eixos» na dispersão;
+  // #2020 caixa «girar» da superfície do A4.
+  await meta.pagina.click('#lead-info-btn');
+  const pedidos = await meta.pagina.evaluate(() => {
+    const eixoX = () => [...document.querySelectorAll('#scatter-svg text')].map((t) => t.textContent).find((t) => /MPa|kg\/m/.test(t) && !/^\d/.test(t));
+    const r = {
+      lead: !document.getElementById('lead-info').hidden && document.getElementById('lead-info').textContent.length > 40,
+      funilLista: !!document.getElementById('funnel-list'),
+      orbita: !!document.getElementById('a4-orbita'),
+      xAntes: eixoX(),
+    };
+    document.getElementById('scatter-troca').click();
+    r.xDepois = eixoX();
+    document.getElementById('scatter-troca').click();
+    return r;
+  });
+  await meta.pagina.keyboard.press('Escape');
+  if (!pedidos.lead || pedidos.funilLista || !pedidos.orbita || !pedidos.xAntes || pedidos.xAntes === pedidos.xDepois) {
+    problemas.push(`/metanalise/: pedidos #2015/#2016/#2020/#2021 não estão como deviam (${JSON.stringify(pedidos)})`);
+  }
 
   // Kiê (2026-12-05): «Agrupar por» troca a legenda e o forest entre classe (3),
   // ligante (4), reciclado (2) e família (8). As subfamílias abaixo só existem em «família».

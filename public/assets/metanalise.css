@@ -2471,3 +2471,32 @@ html.ficha-medir .ficha-sec {
   font-size: 11px;
   color: var(--ink-65);
 }
+
+/* Pedidos do botão da página (Kiê, 2026-12-07).
+   #2015: o texto de abertura passou a um botão (i) ao lado de «Pesquisa ·
+   painel ao vivo»; abre por baixo, como as notas dos filtros. */
+.meta-kicker-linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.meta-lead-pop {
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 720px;
+  margin: 0;
+}
+
+/* #2018: as notas por baixo dos gráficos (modelo do forest e do A4) ocupam a
+   largura do gráfico de cima e vão justificadas. */
+.meta-section > p.forest-modelo-nota {
+  max-width: none;
+  text-align: justify;
+  hyphens: auto;
+}
+
+/* #2021: caixa «inverter eixos» por cima da dispersão. */
+.scatter-eixos {
+  margin: 0;
+}

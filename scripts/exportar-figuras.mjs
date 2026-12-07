@@ -30,7 +30,7 @@ const ESCALA = 2.5;         // 1000 × 2,5 = 2500 px; cobre 16 cm a 300 dpi e sl
 const FIGURAS = [
   { nome: 'funil_prisma', secao: 'Funil (trapézio)', alvo: '#funnel-trap', svg: '#funnel-trap' },
   { nome: 'indicadores', secao: 'Indicadores (KPI)', alvo: '.kpi-grid' },
-  { nome: 'funil_etapas', secao: 'Funil por etapa (lista)', alvo: '#funnel-list' },
+  // funil_etapas saiu: o funil em lista foi retirado da página (pedido #2016, 2026-12-07).
   // dispersão: cor pelo agrupamento
   { nome: 'dispersao_fck_co2', secao: 'Dispersão fck × CO₂', filtros: 'classe de resistência; principal + sensibilidade', alvo: '#scatter-wrap', agrup: 'classe', svg: '#scatter-svg' },
   { nome: 'dispersao_fck_co2_principal', secao: 'Dispersão fck × CO₂', filtros: 'classe de resistência; só estrato principal', alvo: '#scatter-wrap', agrup: 'classe', svg: '#scatter-svg',
@@ -128,7 +128,7 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext({ viewport: { width: LARGURA_CSS, height: 1200 }, deviceScaleFactor: ESCALA,
-  colorScheme: 'light' });
+  colorScheme: 'light', reducedMotion: 'reduce' });   // a superfície do A4 não gira na exportação
 await ctx.addInitScript(() => {
   localStorage.clear();
   localStorage.setItem('kl-theme', 'light');

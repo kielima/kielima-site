@@ -118,6 +118,36 @@
           </div>
           </div>
           <div class="base-filter-group">
+          <span class="section-label" data-i18n="forestMetricLabel"></span>
+          <div class="tier-filter base-filter" role="radiogroup" id="forest-metric">
+            <label class="tier-chip">
+              <input type="radio" name="forest-metric" value="ci" id="forest-radio-ci" checked>
+              <span data-i18n="forestMetricCi"></span>
+              <span class="tier-n" id="forest-n-ci">—</span>
+            </label>
+            <label class="tier-chip">
+              <input type="radio" name="forest-metric" value="cit" id="forest-radio-cit">
+              <span data-i18n="forestMetricCit"></span>
+              <span class="tier-n" id="forest-n-cit">—</span>
+            </label>
+            <label class="tier-chip">
+              <input type="radio" name="forest-metric" value="citf" id="forest-radio-citf">
+              <span data-i18n="forestMetric_citf"></span>
+              <span class="tier-n" id="forest-n-citf">—</span>
+            </label>
+            <label class="tier-chip">
+              <input type="radio" name="forest-metric" value="citm" id="forest-radio-citm">
+              <span data-i18n="forestMetric_citm"></span>
+              <span class="tier-n" id="forest-n-citm">—</span>
+            </label>
+            <label class="tier-chip">
+              <input type="radio" name="forest-metric" value="citn" id="forest-radio-citn">
+              <span data-i18n="forestMetric_citn"></span>
+              <span class="tier-n" id="forest-n-citn">—</span>
+            </label>
+          </div>
+          </div>
+          <div class="base-filter-group">
           <span class="section-label" data-i18n="tierBarLabel"></span>
           <div class="tier-filter base-filter" id="tier-filter">
             <label class="tier-chip">
@@ -143,9 +173,12 @@
   <main>
 
     <section class="meta-hero">
-      <span class="kicker" data-i18n="kicker"></span>
+      <div class="meta-kicker-linha">
+        <span class="kicker" data-i18n="kicker"></span>
+        <button type="button" class="filter-info-btn" id="lead-info-btn" aria-expanded="false" aria-controls="lead-info">i</button>
+      </div>
+      <p class="filter-info-pop meta-lead-pop" id="lead-info" data-i18n="lead" hidden></p>
       <h1 data-i18n="title"></h1>
-      <p class="home-lead" data-i18n="lead"></p>
       <span class="meta-updated">12.09.2026</span>
     </section>
 
@@ -187,17 +220,6 @@
     </section>
 
     <section class="meta-section">
-      <span class="section-label" data-i18n="funnelLabel"></span>
-      <h2 data-i18n="funnelTitle"></h2>
-      <p data-i18n="funnelP"></p>
-      <span class="funnel-hint" data-i18n="funnelToggleHint"></span>
-      <div class="meta-card">
-        <div class="funnel-list" id="funnel-list"></div>
-        <p class="funnel-note" data-i18n="funnelRevisaoNote"></p>
-      </div>
-    </section>
-
-    <section class="meta-section">
       <span class="section-label" data-i18n="tierLabel"></span>
       <h2 data-i18n="tierTitle"></h2>
       <p data-i18n="tierP"></p>
@@ -206,6 +228,9 @@
     <section class="meta-section">
       <h2 data-i18n="scatterTitle"></h2>
       <p data-i18n="scatterP" id="scatter-desc"></p>
+      <div class="tier-filter scatter-eixos">
+        <label class="tier-chip"><input type="checkbox" id="scatter-troca"><span data-i18n="scatterTroca"></span></label>
+      </div>
       <div class="meta-card scatter-wrap" id="scatter-wrap">
         <div class="scatter-layout">
           <svg class="scatter-chart" id="scatter-svg" role="img" aria-label="Gráfico de dispersão"></svg>
@@ -218,33 +243,6 @@
     <section class="meta-section">
       <h2 id="forest-title"></h2>
       <p id="forest-desc"></p>
-      <div class="tier-filter forest-metric" role="radiogroup" id="forest-metric">
-        <label class="tier-chip">
-          <input type="radio" name="forest-metric" value="ci" id="forest-radio-ci" checked>
-          <span data-i18n="forestMetricCi"></span>
-          <span class="tier-n" id="forest-n-ci">—</span>
-        </label>
-        <label class="tier-chip">
-          <input type="radio" name="forest-metric" value="cit" id="forest-radio-cit">
-          <span data-i18n="forestMetricCit"></span>
-          <span class="tier-n" id="forest-n-cit">—</span>
-        </label>
-        <label class="tier-chip">
-          <input type="radio" name="forest-metric" value="citf" id="forest-radio-citf">
-          <span data-i18n="forestMetric_citf"></span>
-          <span class="tier-n" id="forest-n-citf">—</span>
-        </label>
-        <label class="tier-chip">
-          <input type="radio" name="forest-metric" value="citm" id="forest-radio-citm">
-          <span data-i18n="forestMetric_citm"></span>
-          <span class="tier-n" id="forest-n-citm">—</span>
-        </label>
-        <label class="tier-chip">
-          <input type="radio" name="forest-metric" value="citn" id="forest-radio-citn">
-          <span data-i18n="forestMetric_citn"></span>
-          <span class="tier-n" id="forest-n-citn">—</span>
-        </label>
-      </div>
       <div class="forest-legend" id="forest-legend" hidden></div>
       <span class="funnel-hint" data-i18n="forestToggleHint"></span>
       <div class="meta-card">
@@ -321,6 +319,9 @@
           <div class="tier-filter a4-filter" role="radiogroup" id="a4-z">
             <label class="tier-chip"><input type="radio" name="a4-z" value="ci" checked><span data-i18n="a4Z_ci"></span></label>
             <label class="tier-chip"><input type="radio" name="a4-z" value="total"><span data-i18n="a4Z_total"></span></label>
+          </div>
+          <div class="tier-filter a4-filter">
+            <label class="tier-chip"><input type="checkbox" id="a4-orbita" checked><span data-i18n="a4Orbita"></span></label>
           </div>
         </div>
         <div class="a4-plot3d" id="a4-plot3d" role="img"></div>
