@@ -46,6 +46,10 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"></ellipse><path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13"></path><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"></path></svg>
         <span class="meta-db-label" data-i18n="navDb"></span>
       </a>
+      <button type="button" class="theme-toggle filtros-botao" id="filtros-botao" aria-expanded="false" aria-controls="base-filter-bar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h17l-6.5 8v6l-4 2v-8z"></path></svg>
+        <span class="filtros-marca" id="filtros-marca" hidden></span>
+      </button>
       <button type="button" class="theme-toggle pedido-topo-botao" id="pedido-botao" title="Relatar um problema ou pedir uma melhoria nesta página" aria-label="Relatar um problema ou pedir uma melhoria nesta página">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="7" width="9" height="13" rx="4.5"></rect><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5"></path><path d="M12 11v9"></path><path d="M7.5 12H3.5M20.5 12h-4M7.8 16.5l-3.3 2M16.2 16.5l3.3 2M7.8 8.5l-3-2M16.2 8.5l3-2"></path></svg>
       </button>
@@ -59,6 +63,81 @@
         <option value="ZH">中文</option>
       </select>
     </div>
+      <div class="base-filter-bar" id="base-filter-bar" hidden>
+        <div class="base-filter-inner">
+          <div class="base-filter-group">
+          <span class="section-label" data-i18n="agrupLabel"></span>
+          <div class="tier-filter base-filter" role="radiogroup" id="agrup-filter">
+            <label class="tier-chip">
+              <input type="radio" name="agrup" value="classe" id="agrup-radio-classe" checked>
+              <span data-i18n="agrupClasse"></span>
+            </label>
+            <label class="tier-chip">
+              <input type="radio" name="agrup" value="ligante" id="agrup-radio-ligante">
+              <span data-i18n="agrupLigante"></span>
+            </label>
+            <label class="tier-chip">
+              <input type="radio" name="agrup" value="reciclado" id="agrup-radio-reciclado">
+              <span data-i18n="agrupReciclado"></span>
+            </label>
+            <label class="tier-chip">
+              <input type="radio" name="agrup" value="familia" id="agrup-radio-familia">
+              <span data-i18n="agrupFamilia"></span>
+            </label>
+          </div>
+          </div>
+          <div class="base-filter-group">
+          <span class="section-label" data-i18n="baseLabel"></span>
+          <button type="button" class="filter-info-btn" id="base-info-btn" aria-expanded="false" aria-controls="base-info">i</button>
+          <div class="tier-filter base-filter" role="radiogroup">
+            <label class="tier-chip">
+              <input type="radio" name="base-filter" value="todos" id="base-radio-todos" checked>
+              <span data-i18n="baseTodos"></span>
+              <span class="tier-n" id="base-n-todos">—</span>
+            </label>
+            <label class="tier-chip">
+              <input type="radio" name="base-filter" value="portland" id="base-radio-portland">
+              <span data-i18n="basePortland"></span>
+              <span class="tier-n" id="base-n-portland">—</span>
+            </label>
+          </div>
+          </div>
+          <div class="base-filter-group">
+          <span class="section-label" data-i18n="co2Label"></span>
+          <button type="button" class="filter-info-btn" id="co2-info-btn" aria-expanded="false" aria-controls="co2-info">i</button>
+          <div class="tier-filter base-filter" role="radiogroup">
+            <label class="tier-chip">
+              <input type="radio" name="co2-filter" value="sem" id="co2-radio-sem" checked>
+              <span data-i18n="co2Sem"></span>
+            </label>
+            <label class="tier-chip">
+              <input type="radio" name="co2-filter" value="com" id="co2-radio-com">
+              <span data-i18n="co2Com"></span>
+              <span class="tier-n" id="co2-n-com">—</span>
+            </label>
+          </div>
+          </div>
+          <div class="base-filter-group">
+          <span class="section-label" data-i18n="tierBarLabel"></span>
+          <div class="tier-filter base-filter" id="tier-filter">
+            <label class="tier-chip">
+              <input type="checkbox" checked data-tier="p" id="tier-check-p">
+              <span class="tier-swatch tier-swatch-p"></span>
+              <span data-i18n="tierPrincipalCurto"></span>
+              <span class="tier-n" id="tier-n-p">—</span>
+            </label>
+            <label class="tier-chip">
+              <input type="checkbox" checked data-tier="s" id="tier-check-s">
+              <span class="tier-swatch tier-swatch-s"></span>
+              <span data-i18n="tierSensCurto"></span>
+              <span class="tier-n" id="tier-n-s">—</span>
+            </label>
+          </div>
+          </div>
+          <p class="filter-info-pop" id="base-info" data-i18n="baseNote" hidden></p>
+          <p class="filter-info-pop" id="co2-info" data-i18n="co2Note" hidden></p>
+        </div>
+      </div>
   </header>
 
   <main>
@@ -69,82 +148,6 @@
       <p class="home-lead" data-i18n="lead"></p>
       <span class="meta-updated">12.09.2026</span>
     </section>
-
-    <div class="base-filter-bar" id="base-filter-bar">
-      <div class="base-filter-inner">
-        <div class="base-filter-group">
-        <span class="section-label" data-i18n="agrupLabel"></span>
-        <div class="tier-filter base-filter" role="radiogroup" id="agrup-filter">
-          <label class="tier-chip">
-            <input type="radio" name="agrup" value="classe" id="agrup-radio-classe" checked>
-            <span data-i18n="agrupClasse"></span>
-          </label>
-          <label class="tier-chip">
-            <input type="radio" name="agrup" value="ligante" id="agrup-radio-ligante">
-            <span data-i18n="agrupLigante"></span>
-          </label>
-          <label class="tier-chip">
-            <input type="radio" name="agrup" value="reciclado" id="agrup-radio-reciclado">
-            <span data-i18n="agrupReciclado"></span>
-          </label>
-          <label class="tier-chip">
-            <input type="radio" name="agrup" value="familia" id="agrup-radio-familia">
-            <span data-i18n="agrupFamilia"></span>
-          </label>
-        </div>
-        </div>
-        <div class="base-filter-group">
-        <span class="section-label" data-i18n="baseLabel"></span>
-        <button type="button" class="filter-info-btn" id="base-info-btn" aria-expanded="false" aria-controls="base-info">i</button>
-        <div class="tier-filter base-filter" role="radiogroup">
-          <label class="tier-chip">
-            <input type="radio" name="base-filter" value="todos" id="base-radio-todos" checked>
-            <span data-i18n="baseTodos"></span>
-            <span class="tier-n" id="base-n-todos">—</span>
-          </label>
-          <label class="tier-chip">
-            <input type="radio" name="base-filter" value="portland" id="base-radio-portland">
-            <span data-i18n="basePortland"></span>
-            <span class="tier-n" id="base-n-portland">—</span>
-          </label>
-        </div>
-        </div>
-        <div class="base-filter-group">
-        <span class="section-label" data-i18n="co2Label"></span>
-        <button type="button" class="filter-info-btn" id="co2-info-btn" aria-expanded="false" aria-controls="co2-info">i</button>
-        <div class="tier-filter base-filter" role="radiogroup">
-          <label class="tier-chip">
-            <input type="radio" name="co2-filter" value="sem" id="co2-radio-sem" checked>
-            <span data-i18n="co2Sem"></span>
-          </label>
-          <label class="tier-chip">
-            <input type="radio" name="co2-filter" value="com" id="co2-radio-com">
-            <span data-i18n="co2Com"></span>
-            <span class="tier-n" id="co2-n-com">—</span>
-          </label>
-        </div>
-        </div>
-        <div class="base-filter-group">
-        <span class="section-label" data-i18n="tierBarLabel"></span>
-        <div class="tier-filter base-filter" id="tier-filter">
-          <label class="tier-chip">
-            <input type="checkbox" checked data-tier="p" id="tier-check-p">
-            <span class="tier-swatch tier-swatch-p"></span>
-            <span data-i18n="tierPrincipalCurto"></span>
-            <span class="tier-n" id="tier-n-p">—</span>
-          </label>
-          <label class="tier-chip">
-            <input type="checkbox" checked data-tier="s" id="tier-check-s">
-            <span class="tier-swatch tier-swatch-s"></span>
-            <span data-i18n="tierSensCurto"></span>
-            <span class="tier-n" id="tier-n-s">—</span>
-          </label>
-        </div>
-        </div>
-        <p class="filter-info-pop" id="base-info" data-i18n="baseNote" hidden></p>
-        <p class="filter-info-pop" id="co2-info" data-i18n="co2Note" hidden></p>
-      </div>
-    </div>
 
     <section class="meta-section" aria-label="Funil">
       <span class="section-label" data-i18n="funnelLabel"></span>
