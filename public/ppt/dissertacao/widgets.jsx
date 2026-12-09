@@ -913,7 +913,7 @@ function Gantt() {
   { label: 'Análises de sensibilidade', start: 5, end: 7, color: '#f0a04b' },
   { label: 'Escrita da dissertação', start: 0, end: 8, color: '#5a8a6a' },
   { label: 'Depósito (18/01)', start: 7, end: 8, color: '#1f5a3a' },
-  { label: 'Defesa (17/02)', start: 8, end: 9, color: '#1f5a3a' }];
+  { label: 'Defesa (24/02)', start: 8, end: 9, color: '#1f5a3a' }];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 12 }}>
