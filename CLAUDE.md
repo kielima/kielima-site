@@ -133,15 +133,20 @@ para a implementar — como o botão de bug do SDT.
   reduzidas a 1800 px em JPEG quando grandes. PT/EN/ZH no próprio arquivo.
 - **Back-end**: função `pedido-site` do Supabase (projeto app-produtividade,
   `verify_jwt = false`, fonte em `supabase/functions/pedido-site/`). Confere a
-  chave (secret `PEDIDO_SITE_KEY`), cria a tarefa no projeto «Site kielima.com»
-  (`project_id = 'kielima-site'`, tags `pedido-site` e `claude`), guarda as
-  imagens em `task-anexos` + `task_anexos` (aparecem no app de tarefas) e põe
-  na nota um link assinado de 14 dias de cada uma. Depois chama a tarefa
-  agendada «Pedidos do botão da metanálise» (secrets `ROTINA_URL` e
-  `ROTINA_TOKEN`), mandando só o número da tarefa.
+  chave (secret `PEDIDO_SITE_KEY`), grava o pedido em **`public.pedidos`**
+  (`origem = 'metanalise'`, `tipo = 'pedido'`, `status = 'aberto'`), guarda as
+  imagens no bucket privado `pedidos` e lista-as na coluna `imagens`, cada uma
+  com um link assinado de 14 dias. Depois chama a tarefa agendada «Pedidos do
+  botão da metanálise» (secrets `ROTINA_URL` e `ROTINA_TOKEN`), com corpo vazio.
+  A tabela e a cópia dos pedidos antigos estão nas migrations
+  `20261219200000_pedidos_tabela_propria.sql` e
+  `20261219200100_pedidos_copiar_tarefas_antigas.sql` do `kielima/app-produtividade`.
+  Até 19/12/2026 o pedido virava tarefa no projeto «Site kielima.com»
+  (`produtividade.tasks`, tags `pedido-site` e `claude`); mudou porque as
+  tabelas de tarefas e projetos vão ser desligadas.
 - **Mudou a função?** Publique de novo pelo conector do Supabase
   (`deploy_edge_function`, `verify_jwt: false`) — o CI deste repositório não a
   publica.
 - **Dependência da plataforma**: só o disparo (tarefa agendada do Claude Code).
-  Fora daqui, troque o passo 6 da função por outro gatilho, por exemplo um
+  Fora daqui, troque o passo 5 da função por outro gatilho, por exemplo um
   `repository_dispatch` do GitHub que rode uma Action com qualquer IA.

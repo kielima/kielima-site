@@ -1,7 +1,7 @@
 /* Botão «pedido / bug» da página da metanálise.
    Abre um formulário (texto + até 3 imagens coladas, arrastadas ou escolhidas)
-   e envia para a função `pedido-site` do Supabase, que cria a tarefa no projeto
-   «Site kielima.com» e acorda a sessão do Claude que a implementa.
+   e envia para a função `pedido-site` do Supabase, que grava o pedido na
+   tabela public.pedidos e acorda a sessão do Claude que o implementa.
 
    A página é pública, por isso o botão só aparece para quem tem a chave de
    envio guardada neste navegador, ou quando o endereço traz ?pedido.
@@ -9,7 +9,7 @@
    A chave pede-se uma vez e fica em localStorage (kl-pedido-chave).
 
    Fora da plataforma Claude, o mesmo formulário serve: basta trocar FUNCAO
-   por outro endpoint que crie a tarefa (por exemplo, um issue no GitHub). */
+   por outro endpoint que registre o pedido (por exemplo, um issue no GitHub). */
 (function () {
   'use strict';
 
@@ -39,7 +39,7 @@
       chaveErrada: 'A chave de envio não confere. Escreva-a de novo.',
       demais: 'No máximo 3 imagens.',
       naoImagem: 'Só imagens PNG, JPEG ou WebP.',
-      ok: 'Tarefa #{n} criada no projeto «Site kielima.com».',
+      ok: 'Pedido #{n} registado.',
       okDisparo: ' O Claude já foi chamado para a implementar.',
       okSemDisparo: ' O Claude ainda não foi chamado (o disparo automático {d}).',
       erro: 'Não foi possível enviar: {e} O texto continua aqui.',
@@ -64,7 +64,7 @@
       chaveErrada: 'The sending key does not match. Type it again.',
       demais: 'At most 3 images.',
       naoImagem: 'Only PNG, JPEG or WebP images.',
-      ok: 'Task #{n} created in the «Site kielima.com» project.',
+      ok: 'Request #{n} recorded.',
       okDisparo: ' Claude has been called to implement it.',
       okSemDisparo: ' Claude has not been called yet (automatic trigger {d}).',
       erro: 'Could not send: {e} Your text is still here.',
@@ -89,7 +89,7 @@
       chaveErrada: '发送密钥不正确，请重新输入。',
       demais: '最多 3 张图片。',
       naoImagem: '只接受 PNG、JPEG 或 WebP 图片。',
-      ok: '已在「Site kielima.com」项目中创建任务 #{n}。',
+      ok: '请求 #{n} 已记录。',
       okDisparo: ' 已通知 Claude 开始实现。',
       okSemDisparo: ' 尚未通知 Claude（自动触发：{d}）。',
       erro: '发送失败：{e} 文字仍保留在这里。',
@@ -316,7 +316,7 @@
       desenharImagens();
       linhaChave.hidden = true;
       var d = res.j.disparo;
-      mostrarAviso(t('ok', { n: res.j.tarefa }) + (d === 'ok' ? t('okDisparo') : t('okSemDisparo', { d: d })), 'ok');
+      mostrarAviso(t('ok', { n: res.j.pedido != null ? res.j.pedido : res.j.tarefa }) + (d === 'ok' ? t('okDisparo') : t('okSemDisparo', { d: d })), 'ok');
       garantirBotao();
     }).catch(function (e) {
       mostrarAviso(t('erro', { e: String(e && e.message || e) + '.' }), 'erro');

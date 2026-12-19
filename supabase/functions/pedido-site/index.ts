@@ -2,30 +2,36 @@
 //
 // O que faz, por ordem:
 //   1. Confere a chave de envio (header `x-pedido-chave` = secret PEDIDO_SITE_KEY).
-//      A página é pública; sem a chave, qualquer visitante criaria tarefas.
+//      A página é pública; sem a chave, qualquer visitante criaria pedidos.
 //   2. Trava de volume: no máximo 15 pedidos em 10 minutos.
-//   3. Cria a tarefa no projeto «Site kielima.com» (produtividade.tasks,
-//      project_id = 'kielima-site'), com as tags `pedido-site` e `claude`.
+//   3. Grava o pedido em public.pedidos (origem 'metanalise', tipo 'pedido',
+//      status 'aberto'): texto, página e contexto em colunas próprias.
 //   4. Guarda as imagens (até 3, PNG/JPEG/WebP, 3 MB cada) no bucket privado
-//      `task-anexos`, no caminho `<user_id>/<task_id>/<uuid>.<ext>`, e uma linha
-//      por imagem em produtividade.task_anexos — o mesmo formato dos anexos que
-//      o app de tarefas já mostra e que a função `anexo-ler` já serve.
-//   5. Escreve na nota da tarefa um link assinado de cada imagem (válido 14 dias),
-//      para a sessão do Claude as abrir sem chave nenhuma.
-//   6. Acorda a tarefa agendada do Claude (ROTINA_URL + ROTINA_TOKEN), com corpo
-//      vazio (a tarefa lê os pedidos em aberto no Supabase). Se falhar, a tarefa
-//      fica criada e a resposta diz que o disparo falhou.
+//      `pedidos`, no caminho `metanalise/<id do pedido>/<uuid>.<ext>`, e
+//      lista-as na coluna `imagens` do pedido, cada uma com um link assinado
+//      válido 14 dias (`link`, `link_ate`), para a sessão do Claude as abrir
+//      sem chave nenhuma.
+//   5. Acorda a tarefa agendada do Claude (ROTINA_URL + ROTINA_TOKEN), com corpo
+//      vazio (a tarefa lê os pedidos em aberto em public.pedidos). Se falhar,
+//      o pedido fica gravado e a resposta diz que o disparo falhou.
+//
+// Até 19/12/2026 o passo 3 criava uma tarefa no projeto «Site kielima.com»
+// (produtividade.tasks, tags pedido-site e claude) e as imagens iam para o
+// bucket task-anexos + produtividade.task_anexos. Mudou porque as tabelas de
+// tarefas e projetos vão ser desligadas. A tabela public.pedidos e a cópia dos
+// pedidos antigos estão nas migrations 20261219200000 e 20261219200100 do
+// repositório kielima/app-produtividade (é lá que mora o schema do projeto).
 //
 // Código-fonte versionado em kielima-site/supabase/functions/pedido-site/;
 // publicado no projeto Supabase app-produtividade com verify_jwt = false
 // (a autenticação é a chave do passo 1).
 //
-// Para recriar fora da plataforma Claude: troque o passo 6 por qualquer outro
+// Para recriar fora da plataforma Claude: troque o passo 5 por qualquer outro
 // gatilho (por exemplo, um repository_dispatch do GitHub que roda uma Action).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const PROJETO = 'kielima-site';
-const BUCKET = 'task-anexos';
+const ORIGEM = 'metanalise';
+const BUCKET = 'pedidos';
 const MAX_IMAGENS = 3;
 const MAX_BYTES = 3 * 1024 * 1024;
 const MAX_TEXTO = 5000;
@@ -89,10 +95,6 @@ function deBase64(s: string): Uint8Array | null {
   }
 }
 
-function hojeSP(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
-}
-
 function limpar(s: unknown, max: number): string {
   return String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, max).trim();
 }
@@ -135,65 +137,52 @@ Deno.serve(async (req) => {
     imagens.push({ bytes, nome, ...f });
   }
 
-  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-    db: { schema: 'produtividade' },
-  });
-
-  const { data: proj, error: eProj } = await admin.from('projects').select('user_id').eq('id', PROJETO).maybeSingle();
-  if (eProj || !proj?.user_id) {
-    console.error('pedido-site: projeto não encontrado', eProj?.message);
-    return responder(500, { erro: 'Projeto de tarefas não encontrado.' }, origem);
-  }
-  const userId = proj.user_id as string;
+  // public.pedidos fica no schema padrão (public).
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
   const dezMin = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-  const { count } = await admin.from('tasks').select('id', { count: 'exact', head: true })
-    .eq('project_id', PROJETO).contains('tags', ['pedido-site']).gte('created_at', dezMin);
+  const { count, error: eCount } = await admin.from('pedidos').select('id', { count: 'exact', head: true })
+    .eq('origem', ORIGEM).gte('criado_em', dezMin);
+  if (eCount) {
+    console.error('pedido-site: erro ao contar pedidos recentes', eCount.message);
+    return responder(500, { erro: 'Não foi possível registrar o pedido.' }, origem);
+  }
   if ((count ?? 0) >= 15) return responder(429, { erro: 'Muitos pedidos seguidos. Espere uns minutos.' }, origem);
 
-  // task_id = maior + 1, com duas tentativas se outro pedido ganhar o número.
-  const hoje = hojeSP();
-  const resumo = (texto.split('\n')[0] || 'pedido com imagem').slice(0, 90);
-  let taskId = 0;
-  for (let tentativa = 0; tentativa < 3 && !taskId; tentativa++) {
-    const { data: max } = await admin.from('tasks').select('task_id').order('task_id', { ascending: false }).limit(1);
-    const n = ((max?.[0]?.task_id as number) ?? 0) + 1;
-    const { error } = await admin.from('tasks').insert({
-      id: String(n),
-      task_id: n,
-      user_id: userId,
-      project_id: PROJETO,
-      title: `Pedido da metanálise: ${resumo} [#${n}] [Chat] [Should] (adicionado: ${hoje})`,
-      note: [texto, '', `Página: ${pagina || '—'}`, contexto ? `Contexto: ${contexto}` : '', 'Origem: botão «pedido» da página da metanálise.']
-        .filter((l, i) => l !== '' || i === 1).join('\n'),
-      tags: ['pedido-site', 'claude'],
-      moscow: 'should',
-      modo: 'chat',
-      added_date: hoje,
-    });
-    if (!error) taskId = n;
-    else if (!/duplicate|unique/i.test(error.message)) {
-      console.error('pedido-site: erro ao criar tarefa', error.message);
-      return responder(500, { erro: 'Não foi possível criar a tarefa.' }, origem);
-    }
+  const navegador = limpar(req.headers.get('user-agent'), 300);
+  const { data: criado, error: eIns } = await admin.from('pedidos').insert({
+    origem: ORIGEM,
+    tipo: 'pedido',
+    texto,
+    pagina: pagina || null,
+    contexto: contexto || null,
+    navegador: navegador || null,
+  }).select('id').single();
+  if (eIns || !criado) {
+    console.error('pedido-site: erro ao gravar o pedido', eIns?.message);
+    return responder(500, { erro: 'Não foi possível registrar o pedido.' }, origem);
   }
-  if (!taskId) return responder(500, { erro: 'Não foi possível numerar a tarefa.' }, origem);
+  const pedidoId = criado.id as number;
 
-  const links: string[] = [];
+  const guardadas: Record<string, unknown>[] = [];
   const falhas: string[] = [];
+  const linkAte = new Date(Date.now() + VALIDADE_LINK * 1000).toISOString().slice(0, 10);
   for (const im of imagens) {
-    const path = `${userId}/${taskId}/${crypto.randomUUID()}.${im.ext}`;
+    const path = `${ORIGEM}/${pedidoId}/${crypto.randomUUID()}.${im.ext}`;
     const { error: eUp } = await admin.storage.from(BUCKET).upload(path, im.bytes, { contentType: im.tipo, upsert: false });
     if (eUp) { falhas.push(im.nome); console.error('pedido-site: upload', eUp.message); continue; }
-    await admin.from('task_anexos').insert({ user_id: userId, task_id: String(taskId), path, nome: im.nome, tipo: im.tipo, bytes: im.bytes.length });
     const { data: ass } = await admin.storage.from(BUCKET).createSignedUrl(path, VALIDADE_LINK);
-    if (ass?.signedUrl) links.push(`- ${im.nome}: ${ass.signedUrl}`);
+    guardadas.push({
+      bucket: BUCKET, path, nome: im.nome, tipo: im.tipo, bytes: im.bytes.length,
+      ...(ass?.signedUrl ? { link: ass.signedUrl, link_ate: linkAte } : {}),
+    });
   }
-  if (links.length || falhas.length) {
-    const extra = ['', `Imagens (links válidos até ${new Date(Date.now() + VALIDADE_LINK * 1000).toISOString().slice(0, 10)}):`, ...links,
-      ...(falhas.length ? [`Não guardadas: ${falhas.join(', ')}`] : [])].join('\n');
-    const { data: t } = await admin.from('tasks').select('note').eq('id', String(taskId)).maybeSingle();
-    await admin.from('tasks').update({ note: (t?.note ?? '') + '\n' + extra }).eq('id', String(taskId));
+  if (guardadas.length || falhas.length) {
+    const resposta = falhas.length ? `Imagens não guardadas: ${falhas.join(', ')}` : '';
+    const { error: eUpd } = await admin.from('pedidos')
+      .update({ imagens: guardadas, ...(resposta ? { respostas: resposta } : {}) })
+      .eq('id', pedidoId);
+    if (eUpd) console.error('pedido-site: erro ao listar as imagens no pedido', eUpd.message);
   }
 
   let disparo = 'sem-config';
@@ -211,7 +200,7 @@ Deno.serve(async (req) => {
         },
         // Corpo vazio de propósito (07/12/2026): com "text" não vazio, a API responde 403
         // «this project is paused» às tarefas que estão dentro de um Projeto — bug aberto da
-        // Anthropic (anthropics/claude-code#102874, #112401). A tarefa lê os pedidos no Supabase,
+        // Anthropic (anthropics/claude-code#102874, #112401). A tarefa lê os pedidos em public.pedidos,
         // por isso não precisa do número. Quando o bug for corrigido, pode voltar o text.
         body: '{}',
       });
@@ -223,6 +212,8 @@ Deno.serve(async (req) => {
     }
   }
 
-  console.log(`pedido-site: tarefa ${taskId}, ${imagens.length - falhas.length} imagem(ns), disparo ${disparo}`);
-  return responder(201, { tarefa: taskId, imagens: imagens.length - falhas.length, falhas, disparo }, origem);
+  console.log(`pedido-site: pedido ${pedidoId}, ${guardadas.length} imagem(ns), disparo ${disparo}`);
+  // `tarefa` repete o número para a versão antiga do pedido-site.js que ainda
+  // estiver no cache de algum navegador.
+  return responder(201, { pedido: pedidoId, tarefa: pedidoId, imagens: guardadas.length, falhas, disparo }, origem);
 });
