@@ -140,7 +140,8 @@ const navegador = await chromium.launch({
   const home = await abrir(navegador, '/');
   await conferirIdiomas(home, {
     '#education li': 3,
-    '#pubs li': 2,
+    '#pubs li': 3,
+    '#pubs a.pub-link': 1,
     '.section .links a': 6,
   });
 
@@ -640,6 +641,20 @@ const navegador = await chromium.launch({
   // O nome em duas partes precisa do realce no sobrenome, como na home.
   const realce = await cv.pagina.evaluate(() => !!document.querySelector('#hero-name .accent'));
   if (!realce) problemas.push('/cv/: o sobrenome ficou sem o realce do wordmark');
+
+  // Botão do PDF: tem rótulo, e na impressão (de onde sai o PDF) o topo some
+  // e o fundo fica branco mesmo com o site no tema escuro.
+  const rotuloPdf = await cv.pagina.evaluate(() => (document.getElementById('cv-pdf') || {}).textContent || '');
+  if (!rotuloPdf.trim()) problemas.push('/cv/: o botão do PDF está sem rótulo');
+  await cv.pagina.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+  await cv.pagina.emulateMedia({ media: 'print' });
+  const impressao = await cv.pagina.evaluate(() => ({
+    topo: getComputedStyle(document.querySelector('.cv-topbar')).display,
+    fundo: getComputedStyle(document.body).backgroundColor,
+  }));
+  if (impressao.topo !== 'none') problemas.push('/cv/ [impressão]: os controles do topo aparecem no PDF');
+  if (impressao.fundo !== 'rgb(255, 255, 255)') problemas.push('/cv/ [impressão]: fundo ' + impressao.fundo + ', esperado branco');
+  await cv.pagina.emulateMedia({ media: 'screen' });
 
   await cv.ctx.close();
   await abrir(navegador, '/cv/', { tema: 'dark' }).then((r) => r.ctx.close());

@@ -41,6 +41,14 @@
       publications: [
         {
           year: '2026',
+          cite: 'LIMA, K. T.; JACINTHO, A. E. P. G. A.; PIMENTEL, L. L.; FORTI, N. C. S. Associações sobre o concreto e a desmaterialização da construção civil.',
+          venue: 'XI SPInfra e 1º ELAHIS — UFSCar, São Carlos',
+          status: 'Publicado',
+          url: 'https://www.even3.com.br/anais/xi-simposio-nacional-sistemas-infraestrutura-urbana/1678997-associacoes-sobre-o-concreto-e-a-desmaterializacao-da-construcao-civil/',
+          urlLabel: 'Anais · ISBN 978-65-272-2840-0'
+        },
+        {
+          year: '2026',
           cite: 'JACINTHO, A. E. P. G. A.; LIMA, K. T.; SANTOS, L. G.; FORTI, N. C. S.; PIMENTEL, L. L. Comparison of CO₂ Emission of Concretes with Recycled Aggregates and UHPC.',
           venue: 'fib Congress 2026 — Lisboa, Portugal',
           status: 'Publicado'
@@ -95,6 +103,14 @@
       publications: [
         {
           year: '2026',
+          cite: 'LIMA, K. T.; JACINTHO, A. E. P. G. A.; PIMENTEL, L. L.; FORTI, N. C. S. Associations about the Concrete and the Dematerialization of Civil Construction.',
+          venue: 'XI SPInfra & 1st ELAHIS — UFSCar, São Carlos, Brazil',
+          status: 'Published',
+          url: 'https://www.even3.com.br/anais/xi-simposio-nacional-sistemas-infraestrutura-urbana/1678997-associacoes-sobre-o-concreto-e-a-desmaterializacao-da-construcao-civil/',
+          urlLabel: 'Proceedings · ISBN 978-65-272-2840-0'
+        },
+        {
+          year: '2026',
           cite: 'JACINTHO, A. E. P. G. A.; LIMA, K. T.; SANTOS, L. G.; FORTI, N. C. S.; PIMENTEL, L. L. Comparison of CO₂ Emission of Concretes with Recycled Aggregates and UHPC.',
           venue: 'fib Congress 2026 — Lisbon, Portugal',
           status: 'Published'
@@ -147,6 +163,14 @@
       researchMetaLink: '查看实时荟萃分析 →',
       pubsLabel: '论文',
       publications: [
+        {
+          year: '2026',
+          cite: 'LIMA, K. T.; JACINTHO, A. E. P. G. A.; PIMENTEL, L. L.; FORTI, N. C. S. 混凝土行业协会与建筑业的去物质化。',
+          venue: 'XI SPInfra 暨第一届 ELAHIS — 巴西圣卡洛斯联邦大学',
+          status: '已发表',
+          url: 'https://www.even3.com.br/anais/xi-simposio-nacional-sistemas-infraestrutura-urbana/1678997-associacoes-sobre-o-concreto-e-a-desmaterializacao-da-construcao-civil/',
+          urlLabel: '论文集 · ISBN 978-65-272-2840-0'
+        },
         {
           year: '2026',
           cite: 'JACINTHO, A. E. P. G. A.; LIMA, K. T.; SANTOS, L. G.; FORTI, N. C. S.; PIMENTEL, L. L. Comparison of CO₂ Emission of Concretes with Recycled Aggregates and UHPC.',
@@ -233,6 +257,14 @@
       var meta = el('span', 'pub-meta');
       meta.appendChild(document.createTextNode(items[i].venue + ' · '));
       meta.appendChild(el('span', 'pub-status', items[i].status));
+      if (items[i].url) {
+        meta.appendChild(document.createTextNode(' · '));
+        var a = el('a', 'pub-link', items[i].urlLabel || items[i].url);
+        a.href = items[i].url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        meta.appendChild(a);
+      }
       body.appendChild(meta);
 
       li.appendChild(el('span', 'pub-year', items[i].year));

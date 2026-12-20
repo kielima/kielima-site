@@ -282,6 +282,17 @@
   color: var(--green);
 }
 
+.pub-link {
+  color: var(--ink-50);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pub-link:hover,
+.pub-link:focus-visible {
+  color: var(--green);
+}
+
 /* --------------------------------------------------------- contato */
 
 /* A seção de contato usa a fila de ícones .links, definida em base.css */

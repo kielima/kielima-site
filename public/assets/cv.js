@@ -16,6 +16,7 @@
     PT: {
       name: 'Kiê Lima',
       back: 'Início',
+      pdf: 'Baixar PDF',
       kicker: 'CURRÍCULO',
       role: 'Engenharia civil · pesquisa em Avaliação de Ciclo de Vida de materiais cimentícios · gestão de projetos.',
       lead: 'Currículo completo, com a frente acadêmica em primeiro plano: pesquisa, publicações, formação, experiência e habilidades. A versão curta está na página inicial.',
@@ -104,6 +105,7 @@
     EN: {
       name: 'Kiê Lima',
       back: 'Home',
+      pdf: 'Download PDF',
       kicker: 'CURRICULUM VITAE',
       role: 'Civil engineering · research in Life Cycle Assessment of cementitious materials · project management.',
       lead: 'Full CV, with the academic track first: research, publications, education, experience and skills. The short version is on the home page.',
@@ -192,6 +194,7 @@
     ZH: {
       name: '霆宇',
       back: '首页',
+      pdf: '下载 PDF',
       kicker: '简历',
       role: '土木工程 · 水泥基材料生命周期评估研究 · 项目管理。',
       lead: '完整简历，学术方向优先：研究、论文、教育、经历与技能。简短版本见首页。',
@@ -376,6 +379,14 @@
       renderLanguages(s.languages);
       if (themeCtl) themeCtl.sync();
     }
+  });
+
+  /* O PDF sai da própria página, pela impressão do navegador ("Salvar como
+     PDF"), com a folha @media print de cv.css. Assim o PDF tem sempre o mesmo
+     conteúdo publicado aqui, no idioma escolhido, e nenhum dado que não esteja
+     na página (telefone e endereço ficam de fora de propósito). */
+  document.getElementById('cv-pdf').addEventListener('click', function () {
+    window.print();
   });
 
   var toggle = document.getElementById('theme-toggle');
