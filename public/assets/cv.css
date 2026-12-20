@@ -40,6 +40,25 @@
   gap: 8px;
 }
 
+/* Botão do PDF: mesmo desenho do botão de tema e do seletor de idioma */
+.cv-pdf {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 5px 8px;
+  background: transparent;
+  border: 1px solid var(--ink-20);
+  border-radius: 2px;
+  color: var(--ink-50);
+  cursor: pointer;
+}
+
+.cv-pdf:hover,
+.cv-pdf:focus-visible {
+  color: var(--green);
+  border-color: var(--green);
+}
+
 /* --------------------------------------------------------- abertura */
 
 .cv-intro {
@@ -350,4 +369,75 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-45);
+}
+
+/* --------------------------------------------------------- impressão / PDF
+
+   O botão "Baixar PDF" chama window.print(). Aqui a página vira um documento
+   A4: sempre no tema claro (mesmo com o site no escuro), sem os controles do
+   topo e com os links mostrando para onde apontam. */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 16mm 18mm;
+  }
+
+  :root,
+  :root[data-theme='dark'],
+  :root:not([data-theme='light']) {
+    --bg: #ffffff;
+    --ink: #0f1410;
+    --ink-78: rgba(15, 20, 16, 0.78);
+    --ink-65: rgba(15, 20, 16, 0.65);
+    --ink-50: rgba(15, 20, 16, 0.5);
+    --ink-45: rgba(15, 20, 16, 0.45);
+    --ink-40: rgba(15, 20, 16, 0.4);
+    --ink-20: rgba(15, 20, 16, 0.2);
+    --ink-16: rgba(15, 20, 16, 0.16);
+    --line: rgba(15, 20, 16, 0.12);
+    --green: #1f5a3a;
+    --green-soft: #3ea568;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: var(--ink);
+    transition: none;
+  }
+
+  .cv-topbar {
+    display: none;
+  }
+
+  /* Sem a altura mínima de tela, senão o rodapé vai sozinho para outra
+     página; e só itens (não seções inteiras) ficam sem quebra no meio. */
+  .cv-shell {
+    min-height: 0;
+    max-width: none;
+    zoom: 0.85;
+  }
+
+  .cv-list li,
+  .cv-pubs li {
+    break-inside: avoid;
+  }
+
+  .cv-section h2,
+  .section-label {
+    break-after: avoid;
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .cv-pub-meta a::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.9em;
+    color: var(--ink-50);
+    word-break: break-all;
+  }
 }
