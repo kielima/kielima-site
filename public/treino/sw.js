@@ -2,7 +2,7 @@
 // sem rede (motel, academia), então os arquivos do app ficam em cache.
 // Bump CACHE sempre que index.html/app.js/style.css/config.js mudarem,
 // senão o app instalado continua servindo a versão antiga.
-const CACHE = "treino-v1";
+const CACHE = "treino-v2";
 // "index.html" fica de fora de propósito: o Cloudflare redireciona (307)
 // essa URL para "./", e o Chrome recusa uma navegação respondida pelo
 // service worker com uma resposta redirecionada (mesmo caso do foguinho).

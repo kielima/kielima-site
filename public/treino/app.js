@@ -144,6 +144,7 @@ function itemCompleto(it) {
     reps_max: it.reps_max,
     tempo_min_s: it.tempo_min_s,
     tempo_max_s: it.tempo_max_s,
+    descanso_s: it.descanso_s,
     observacao: it.observacao || "",
   };
 }
@@ -392,7 +393,7 @@ function telaHoje() {
   const progresso = sugestoesDeProgresso();
   const fichasTreino = dados().fichas.filter((f) => f.tipo === "treino" && f.ativa);
 
-  let escolha = { ficha: sugestao, local: "casa", voltas: semana <= 2 ? 2 : (fichaPorCodigo(sugestao)?.voltas_padrao || 3), teste: !fezTeste };
+  let escolha = { ficha: sugestao, local: "casa", reduzir: semana <= 2, teste: !fezTeste };
   if (proximo?.local && LOCAIS.includes(proximo.local)) escolha.local = proximo.local;
 
   const seletor = (opcoes, atual, aoEscolher) => {
@@ -427,9 +428,9 @@ function telaHoje() {
         seletor(fichasTreino.map((f) => [f.codigo, f.nome.replace(/^Treino /, "")]), escolha.ficha, (v) => (escolha.ficha = v)),
         h("label", {}, "Onde"),
         seletor(LOCAIS.map((l) => [l, l]), escolha.local, (v) => (escolha.local = v)),
-        h("label", {}, "Voltas do circuito"),
-        seletor([[1, "1"], [2, "2"], [3, "3"]], escolha.voltas, (v) => (escolha.voltas = Number(v))),
-        semana <= 2 ? h("p", { class: "mudo" }, "Semanas 1 e 2: 2 voltas e o número mais baixo de cada faixa.") : null,
+        h("label", {}, "Séries"),
+        seletor([["cheias", "as da ficha"], ["duas", "2 de cada"]], escolha.reduzir ? "duas" : "cheias", (v) => (escolha.reduzir = v === "duas")),
+        semana <= 2 ? h("p", { class: "mudo" }, "Semanas 1 e 2: 2 séries de cada exercício, no número mais baixo da faixa.") : h("p", { class: "mudo" }, "Da semana 3: exercícios 1 a 3 com 3 séries se nada doeu no dia seguinte. Para ficar com 2 nos 4 a 6, edite a ficha."),
         h("div", { class: "check-item" },
           h("input", { type: "checkbox", id: "com-teste", checked: escolha.teste, onchange: (e) => (escolha.teste = e.target.checked) }),
           h("label", { for: "com-teste" }, fezTeste ? "Incluir o teste de base (refazer no fim de janeiro)" : "Incluir o teste de base (1º treino)")
@@ -491,7 +492,9 @@ function telaHoje() {
 
 /* ----------------------------------------------------------- treino ativo */
 
-function montarPassos(fichaCodigo, voltas, comTeste) {
+// Séries tradicionais (Kiê, 21/12/2026): todas as séries de um exercício,
+// com descanso entre elas, antes de passar ao próximo.
+function montarPassos(fichaCodigo, reduzir, comTeste) {
   const passos = [];
   const aq = fichaPorCodigo("AQ");
   if (aq) {
@@ -504,13 +507,17 @@ function montarPassos(fichaCodigo, voltas, comTeste) {
   }
   const ficha = fichaPorCodigo(fichaCodigo);
   const itens = ficha ? itensDaFicha(ficha.id).map(itemCompleto) : [];
-  for (let v = 1; v <= voltas; v++) {
-    for (const it of itens) {
-      if (v > it.series && voltas > 1) continue;
-      passos.push({ tipo: "exercicio", titulo: ficha.nome, volta: v, voltas, item: it });
+  itens.forEach((it, i) => {
+    const total = Math.max(1, reduzir ? Math.min(2, it.series || 1) : it.series || 1);
+    const descanso = it.descanso_s ?? ficha?.descanso_voltas_s ?? 60;
+    for (let s = 1; s <= total; s++) {
+      passos.push({ tipo: "exercicio", titulo: ficha.nome, volta: s, voltas: total, item: it });
+      const ultimo = s === total && i === itens.length - 1;
+      if (!ultimo && descanso > 0) {
+        passos.push({ tipo: "descanso", segundos: descanso, volta: s, voltas: total, nome: it.nome, proximo: s < total ? it.nome : itens[i + 1].nome });
+      }
     }
-    if (v < voltas && ficha?.descanso_voltas_s) passos.push({ tipo: "descanso", segundos: ficha.descanso_voltas_s, volta: v });
-  }
+  });
   const al = fichaPorCodigo("AL");
   if (al) for (const it of itensDaFicha(al.id)) passos.push({ tipo: "alongamento", titulo: al.nome, item: itemCompleto(it) });
   passos.push({ tipo: "fim" });
@@ -524,11 +531,11 @@ function comecarTreino(escolha) {
     id: uuid(),
     fichaCodigo: escolha.ficha,
     local: escolha.local,
-    voltas: escolha.voltas,
+    reduzir: escolha.reduzir,
     comTeste: escolha.teste,
     inicio: new Date().toISOString(),
     passo: 0,
-    passos: montarPassos(escolha.ficha, escolha.voltas, escolha.teste),
+    passos: montarPassos(escolha.ficha, escolha.reduzir, escolha.teste),
     reg: {},
     dor: "",
     notas: "",
@@ -645,7 +652,7 @@ function cabecalhoPasso(p) {
   const total = W.passos.length;
   return [
     h("div", { class: "passo-topo" },
-      h("span", { class: "rotulo" }, `${W.passo + 1}/${total} · ${p.titulo || ""}${p.volta ? ` · volta ${p.volta}/${p.voltas}` : ""}`),
+      h("span", { class: "rotulo" }, `${W.passo + 1}/${total} · ${p.titulo || ""}${p.volta && p.tipo === "exercicio" ? ` · série ${p.volta}/${p.voltas}` : ""}`),
       h("button", { class: "pequeno", onclick: () => (location.hash = "#hoje") }, "Pausar")
     ),
     h("div", { class: "progresso" }, h("span", { style: `width:${(W.passo / (total - 1)) * 100}%` })),
@@ -811,6 +818,7 @@ function telaPasso() {
       detalhesExercicio(it),
       camposRegistro(p, chave),
       it.medida === "reps" ? h("p", { class: "mudo" }, "2 a 3 s para descer. Pare 1 ou 2 repetições antes da falha.") : null,
+      it.por_lado ? h("p", { class: "mudo" }, "Um lado e logo o outro, depois o descanso.") : null,
       h("div", { class: "linha-botoes" }, h("button", {
         class: "pequeno",
         onclick: () => { W.reg[chave] = { feito: false }; salvarW(); irPara(W.passo + 1); },
@@ -835,8 +843,8 @@ function telaPasso() {
     relogioIntervalo = setInterval(tick, 250);
     tela(
       ...cabecalhoPasso({ titulo: "descanso" }),
-      h("h1", {}, `Fim da volta ${p.volta}`),
-      h("p", { class: "mudo" }, "Respire. A próxima volta começa quando o relógio zerar."),
+      h("h1", {}, "Descanso"),
+      h("p", { class: "mudo" }, p.volta < p.voltas ? `Próxima: ${p.proximo}, série ${p.volta + 1} de ${p.voltas}.` : `Próximo exercício: ${p.proximo}.`),
       visor,
       h("div", { class: "linha-botoes" },
         h("button", { onclick: () => { W.fimDescanso += 30000; salvarW(); tick(); } }, "+30 s"),
@@ -878,7 +886,7 @@ function telaPasso() {
   return tela(
     ...cabecalhoPasso({ titulo: "fim" }),
     h("h1", {}, "Treino feito"),
-    h("p", { class: "mudo" }, `${minutos} min · ${W.local} · ${W.voltas} ${W.voltas === 1 ? "volta" : "voltas"}`),
+    h("p", { class: "mudo" }, `${minutos} min · ${W.local}${W.reduzir ? " · 2 séries de cada" : ""}`),
     h("label", {}, "Alguma dor? (deixe vazio se não)"),
     h("input", { type: "text", value: W.dor, placeholder: "ex.: lombar leve depois da ponte", oninput: (e) => { W.dor = e.target.value; salvarW(); } }),
     h("p", { class: "mudo" }, "Regra: nenhum treino pode deixar dor lombar ou dorsal por mais de 24 h. Se a dor descer para o braço ou formigar, pare."),
@@ -926,7 +934,7 @@ function concluirTreino() {
     fim: fim.toISOString(),
     duracao_min: Math.round((fim - new Date(W.inicio)) / 60000),
     local: W.local,
-    voltas: W.voltas,
+    voltas: null,
     alongamento_feito: W.passos.some((p, i) => p.tipo === "alongamento" && W.reg[i]?.feito),
     dor: W.dor || null,
     notas: W.notas || null,
@@ -1013,7 +1021,7 @@ function telaHistorico() {
               ),
               s.pendente ? h("span", { class: "chip" }, "na fila") : null
             ),
-            s.voltas && s.ficha_codigo !== "TB" ? h("p", { class: "mudo" }, `${s.voltas} voltas${s.alongamento_feito ? " · alongamento feito" : " · sem alongamento"}`) : null,
+            s.ficha_codigo !== "TB" ? h("p", { class: "mudo" }, s.alongamento_feito ? "Alongamento feito" : "Sem alongamento") : null,
             s.dor ? h("p", {}, "Dor: ", s.dor) : null,
             s.notas ? h("p", {}, s.notas) : null,
             h("details", {}, h("summary", {}, "Séries"), h("ul", { class: "lista" }, resumoSeries(s.series))),
@@ -1215,7 +1223,7 @@ function telaFichas() {
         const li = h("li", {},
           h("div", { class: "topo-item" },
             h("div", {}, h("strong", {}, ex.nome || "?"), ex.carga_axial ? h("span", { class: "chip axial", style: "margin-left:6px" }, "carga axial") : null,
-              h("div", { class: "mudo" }, alvoTexto({ ...it, medida: ex.medida, por_lado: ex.por_lado }), it.observacao ? ` · ${it.observacao}` : "")),
+              h("div", { class: "mudo" }, alvoTexto({ ...it, medida: ex.medida, por_lado: ex.por_lado }), it.descanso_s ? ` · descanso ${it.descanso_s} s` : "", it.observacao ? ` · ${it.observacao}` : "")),
           ),
           h("div", { class: "linha-botoes", style: "margin-top:6px" },
             h("button", { class: "pequeno", disabled: i === 0, onclick: () => moverItem(f, it, -1), "aria-label": "Subir" }, "↑"),
@@ -1232,14 +1240,12 @@ function telaFichas() {
         reps_min: null, reps_max: null, tempo_min_s: null, tempo_max_s: null, descanso_s: null, observacao: null,
       });
       const params = h("details", {},
-        h("summary", {}, "Voltas, descanso e descrição"),
+        h("summary", {}, "Descanso padrão e descrição"),
         (() => {
-          const v = { voltas_padrao: f.voltas_padrao, descanso_voltas_s: f.descanso_voltas_s, descricao: f.descricao };
+          const v = { descanso_voltas_s: f.descanso_voltas_s, descricao: f.descricao };
           return h("div", {},
-            h("div", { class: "grade-2" },
-              h("div", {}, h("label", {}, "Voltas padrão"), h("input", { type: "number", min: "1", value: v.voltas_padrao, oninput: (e) => (v.voltas_padrao = num(e.target.value) || 1) })),
-              h("div", {}, h("label", {}, "Descanso entre voltas (s)"), h("input", { type: "number", min: "0", value: v.descanso_voltas_s, oninput: (e) => (v.descanso_voltas_s = num(e.target.value) || 0) }))
-            ),
+            h("label", {}, "Descanso padrão entre séries (s), quando o exercício não tem o seu"),
+            h("input", { type: "number", min: "0", value: v.descanso_voltas_s, oninput: (e) => (v.descanso_voltas_s = num(e.target.value) || 0) }),
             h("label", {}, "Descrição"),
             h("textarea", { oninput: (e) => (v.descricao = e.target.value) }, v.descricao || ""),
             h("div", { class: "linha-botoes" }, h("button", {
