@@ -99,6 +99,22 @@ fora do `npm run navegador` (código externo, mesma lógica do `/dec/`) e fora d
 navegação (home/tree) de propósito: é uso pessoal. Em paralelo continuam no
 Firebase Hosting (`ciclapp-1180a.web.app`) até a Kiê confirmar a migração.
 
+`public/treino/` é a mesma categoria de exceção que `/foguinho/` (21/12/2026):
+PWA pessoal de treino (volta à calistenia), publicado em `kielima.com/treino`.
+Fonte de verdade é **este** repositório (não há sincronização de outro).
+Dados no Supabase do projeto app-produtividade, **schema `treino`**
+(exercicios, fichas, ficha_itens, sessoes, series, agenda, etapas, metas), com
+RLS por `user_id = auth.uid()` em todas as tabelas; login com Google pelo
+Supabase Auth (fluxo PKCE). O schema precisa estar em "Exposed schemas" da
+Data API e `https://kielima.com/treino/**` nas Redirect URLs do Auth. O
+supabase-js vai vendorizado em `public/treino/vendor/` (não de CDN) para o
+service worker guardar tudo e o treino rodar sem rede; um treino terminado
+offline fica numa fila no `localStorage` e sobe depois. **Mudou index.html,
+app.js, style.css ou config.js? Suba `CACHE` em `public/treino/sw.js`.** Só
+português, sem i18n, fora do `npm run navegador` e fora da navegação
+(home/tree): uso pessoal. Restrição que vale no app inteiro: escoliose, então
+exercícios com `carga_axial` só entram numa ficha com confirmação.
+
 **Ícone do app (`public/foguinho/icons/`): monograma "KL".** Especificação
 completa em `vault-carreira/02_BRANDING PESSOAL/logotipo.md` (repositório
 separado, fora deste). Resumo: Newsreader peso 300, K reto + L itálico
