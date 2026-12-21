@@ -99,6 +99,19 @@ fora do `npm run navegador` (código externo, mesma lógica do `/dec/`) e fora d
 navegação (home/tree) de propósito: é uso pessoal. Em paralelo continuam no
 Firebase Hosting (`ciclapp-1180a.web.app`) até a Kiê confirmar a migração.
 
+`public/sementes/` é a mesma categoria de exceção que `/ibovespa/`: a Coleção
+de Sementes de Kiê Lehm (projeto Self), em `kielima.com/sementes`, pública para
+ver, editada só pela Kiê (pedindo ao Claude). **A fonte de verdade é a tabela
+`produtividade.sementes` da base pessoal do Supabase** (só `service_role`); a
+página nunca lê a base. Para atualizar: exportar
+`select coalesce(json_agg(s order by registro), '[]') from produtividade.sementes s;`
+para um arquivo, rodar `npm run sementes -- gerar <arquivo>` (escreve
+`dados.json` e um PDF por semente em `fichas/<registro>.pdf`, mais
+`fichas/ficha-em-branco.pdf`; só entram linhas com `publica = true`) e
+commitar. Sem Chromium do Playwright instalado, passar `CHROMIUM_PATH`. O
+modelo da ficha é `scripts/sementes-ficha.mjs` (A4, uma página). Só
+português, fora do `npm run navegador` e fora da navegação (home/tree).
+
 `public/treino/` é a mesma categoria de exceção que `/foguinho/` (21/12/2026):
 PWA pessoal de treino (volta à calistenia), publicado em `kielima.com/treino`.
 Fonte de verdade é **este** repositório (não há sincronização de outro).

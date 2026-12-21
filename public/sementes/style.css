@@ -1,0 +1,69 @@
+/* Coleção de Sementes — página independente do site (como /ibovespa/ e
+   /foguinho/): tokens do Green Editorial duplicados aqui, não importados de
+   assets/base.css. Ver CLAUDE.md do repositório. */
+
+:root {
+  --bg: #f8f8f8;
+  --panel: #ffffff;
+  --ink: #0f1410;
+  --ink-70: rgba(15, 20, 16, 0.7);
+  --ink-50: rgba(15, 20, 16, 0.5);
+  --ink-20: rgba(15, 20, 16, 0.2);
+  --line: rgba(15, 20, 16, 0.12);
+  --green: #1f5a3a;
+  --green-bg: rgba(31, 90, 58, 0.08);
+  --serif: 'Newsreader', Georgia, serif;
+  --sans: 'Geist', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d110e;
+    --panel: #131a15;
+    --ink: #eaeee8;
+    --ink-70: rgba(234, 238, 232, 0.72);
+    --ink-50: rgba(234, 238, 232, 0.5);
+    --ink-20: rgba(234, 238, 232, 0.22);
+    --line: rgba(234, 238, 232, 0.14);
+    --green: #7fc79b;
+    --green-bg: rgba(127, 199, 155, 0.1);
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; }
+.shell { max-width: 880px; margin: 0 auto; padding: 48px 20px 32px; }
+.kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--green); margin: 0 0 8px; }
+h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 6vw, 48px); line-height: 1.1; margin: 0 0 12px; }
+.lead { color: var(--ink-70); max-width: 62ch; margin: 0 0 20px; }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 16px; }
+.botao { display: inline-block; font-family: var(--mono); font-size: 12px; letter-spacing: .04em; text-decoration: none; padding: 9px 14px; border-radius: 999px; background: var(--green); color: var(--bg); border: 1px solid var(--green); }
+.botao.secundario { background: transparent; color: var(--green); }
+.botao:hover { opacity: .85; }
+.contagem { font-family: var(--mono); font-size: 11px; color: var(--ink-50); letter-spacing: .06em; text-transform: uppercase; }
+.busca input { width: 100%; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.busca input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.lista { display: grid; gap: 12px; margin-top: 24px; }
+details.semente { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+details.semente[open] { border-color: var(--green); }
+summary { list-style: none; cursor: pointer; padding: 14px 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+.reg { font-family: var(--mono); font-size: 11px; color: var(--green); }
+.nome { font-family: var(--serif); font-size: 22px; line-height: 1.2; }
+.cient { font-style: italic; color: var(--ink-70); font-size: 14px; grid-column: 2; }
+.seta { font-family: var(--mono); color: var(--ink-50); grid-row: 1; grid-column: 3; transition: transform .15s; }
+details[open] .seta { transform: rotate(90deg); }
+.corpo { padding: 0 16px 16px; border-top: 1px solid var(--line); }
+.corpo h3 { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin: 18px 0 6px; font-weight: 500; }
+.corpo dl { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 4px 14px; margin: 0; font-size: 15px; }
+.corpo dt { color: var(--ink-50); }
+.corpo dd { margin: 0; }
+.corpo .historia { white-space: pre-wrap; margin: 0; }
+.corpo img { max-width: 220px; border-radius: 8px; margin-top: 12px; display: block; }
+.corpo .botao { margin-top: 18px; }
+.aviso { color: #b0412b; }
+.vazio { color: var(--ink-50); text-align: center; padding: 32px 0; }
+.rodape { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--ink-50); }
+@media (max-width: 560px) { .corpo dl { grid-template-columns: 1fr; } .corpo dt { margin-top: 6px; } }
