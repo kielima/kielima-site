@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coleção de Sementes — Kiê Lehm</title>
+  <meta name="description" content="Coleção de sementes de Kiê Lehm, com a ficha catalográfica de cada semente para baixar em PDF." />
+  <link rel="icon" href="../assets/favicon.svg" />
+  <meta name="theme-color" content="#f8f8f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d110e" media="(prefers-color-scheme: dark)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;1,400&family=Geist:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="topo">
+      <p class="kicker">BOS · pasta verde</p>
+      <h1>Coleção de Sementes</h1>
+      <p class="lead">Cada semente da coleção tem uma ficha catalográfica: de onde veio, onde está guardada, como germina, o que significa. Toque numa semente para ver a ficha e baixar o PDF pronto para imprimir.</p>
+      <div class="acoes">
+        <a class="botao secundario" href="fichas/ficha-em-branco.pdf" download>Baixar ficha em branco (PDF)</a>
+        <span class="contagem" id="contagem">—</span>
+      </div>
+      <label class="busca">
+        <span class="sr">Buscar semente</span>
+        <input id="busca" type="search" placeholder="Buscar por nome, registro, elemento…" autocomplete="off" />
+      </label>
+    </header>
+
+    <section id="lista" class="lista" aria-live="polite"></section>
+    <p id="vazio" class="vazio" hidden>Nenhuma semente catalogada ainda. A primeira ficha aparece aqui assim que for preenchida.</p>
+
+    <footer class="rodape">
+      <span>kielima.com/sementes</span>
+      <span>Atualizado em <span id="gerado">—</span></span>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
