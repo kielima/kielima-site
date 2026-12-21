@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>treino</title>
+  <meta name="description" content="Treinos de volta à calistenia: fichas, registro das séries e evolução." />
+  <meta name="robots" content="noindex" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="treino" />
+  <meta name="theme-color" content="#f8f8f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d110e" media="(prefers-color-scheme: dark)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="#hoje">treino</a>
+    <span id="estado-sync" class="sync" role="status"></span>
+  </header>
+
+  <main id="app" class="app">
+    <p class="carregando">carregando…</p>
+  </main>
+
+  <nav id="abas" class="abas" aria-label="Seções">
+    <a href="#hoje" data-aba="hoje">Hoje</a>
+    <a href="#historico" data-aba="historico">Histórico</a>
+    <a href="#evolucao" data-aba="evolucao">Evolução</a>
+    <a href="#fichas" data-aba="fichas">Fichas</a>
+    <a href="#biblioteca" data-aba="biblioteca">Exercícios</a>
+  </nav>
+
+  <script src="vendor/supabase-2.121.0.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
