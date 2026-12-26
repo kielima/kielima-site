@@ -1,7 +1,7 @@
-// Formulário "Reportar bug" do site (tarefa #1685). Envia para a Edge Function
-// `report-bug`, que confere o login do Firebase e a lista BUG_REPORT_EMAILS e cria
-// a tarefa no projeto "ciclapp" do app de produtividade. Nenhuma chave de escrita
-// mora aqui: só o anon key (público) e o token do próprio login.
+// Formulário "Reportar bug" do site. Envia para a Edge Function `report-bug`, que
+// confere o login do Firebase e a lista BUG_REPORT_EMAILS e grava o relato na tabela
+// bug_reports do Supabase do CiclApp. Nenhuma chave de escrita mora aqui: só o anon
+// key (público) e o token do próprio login.
 import { $, iniciarLogin, SUPABASE_URL, SUPABASE_ANON_KEY } from "../comum.js";
 
 const FUNCTION_URL = `${SUPABASE_URL}/functions/v1/report-bug`;
@@ -48,7 +48,7 @@ $("bug-form").addEventListener("submit", async (ev) => {
     });
     const dados = await resp.json().catch(() => ({}));
     if (resp.ok && dados.success) {
-      status(`Recebido! Virou a tarefa #${dados.data?.task_id ?? "?"}. Valeu!`, "ok");
+      status(`Recebido! Virou o relato #${dados.data?.report_id ?? "?"}. Valeu!`, "ok");
       $("bug-form").reset();
     } else {
       status(dados.error || `Erro ${resp.status}.`, "erro");
