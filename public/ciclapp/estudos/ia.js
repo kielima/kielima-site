@@ -56,16 +56,15 @@ export function lerJson(raw) {
   }
 }
 
-/** Mesma regra do OcrResult do app: texto da página + uma linha por figura; sem JSON, usa o texto puro. */
+/** Mesma regra do OcrResult do app: { texto, caixas } da página; sem JSON, usa a resposta como texto. */
 export function lerOcr(raw) {
+  const limpo = (t) => (/^\s*vazio\s*$/i.test(t) ? "" : t.trim());
   const o = lerJson(raw);
-  if (!o || typeof o.texto !== "string") return /^\s*vazio\s*$/i.test(raw || "") ? "" : (raw || "").trim();
-  const texto = /^\s*vazio\s*$/i.test(o.texto) ? "" : o.texto.trim();
-  const figuras = (Array.isArray(o.figuras) ? o.figuras : [])
-    .map((f) => String(f?.descricao ?? "").trim())
-    .filter(Boolean)
-    .map((d) => `[Figura: ${d}]`);
-  return [texto, ...figuras].filter(Boolean).join("\n\n");
+  if (!o || typeof o.texto !== "string") return { texto: limpo(raw || ""), caixas: [] };
+  const caixas = (Array.isArray(o.figuras) ? o.figuras : [])
+    .filter((f) => f && typeof f === "object")
+    .map((f) => ({ ...f, descricao: String(f.descricao ?? "").trim() }));
+  return { texto: limpo(o.texto), caixas };
 }
 
 /** Conteúdo de um Blob em base64, sem o prefixo "data:". */
