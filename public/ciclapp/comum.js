@@ -65,3 +65,11 @@ export function iniciarLogin({ aoEntrar, aoSair }) {
     }
   });
 }
+
+/** Cria um elemento: `criar("button", { type: "button", onclick: f }, "Texto", outroElemento)`. */
+export function criar(tag, props = {}, ...filhos) {
+  const el = document.createElement(tag);
+  Object.assign(el, props);
+  el.append(...filhos.filter((f) => f != null));
+  return el;
+}

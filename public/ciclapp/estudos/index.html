@@ -21,6 +21,24 @@
   #nova-situacao { margin:8px 0 0; }
   #nova-situacao:empty { display:none; }
   button:disabled { opacity:.5; cursor:default; }
+  .ferramentas { margin-top:14px; }
+  .ferramentas button[aria-expanded="true"] { background:rgba(128,128,128,.18); }
+  .ferramenta { border-top:1px solid var(--linha); margin-top:12px; padding-top:4px; }
+  .ferramenta textarea { width:100%; min-height:120px; resize:vertical; margin:6px 0; }
+  .ferramenta .situacao:empty { display:none; }
+  .alternativa { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; margin:6px 0; border:1px solid var(--linha); border-radius:8px; cursor:pointer; }
+  .alternativa input { margin-top:4px; }
+  .alternativa.certa { border-color:var(--realce); background:rgba(77,124,111,.18); }
+  .alternativa.errada { border-color:var(--erro); }
+  .mapa { overflow-x:auto; padding-bottom:6px; }
+  .mapa ul { list-style:none; margin:0; padding-left:26px; }
+  .mapa > span, .mapa li > span { display:inline-block; max-width:420px; border:1px solid var(--linha); border-radius:8px; padding:5px 10px; }
+  .mapa > span { background:var(--realce); color:#fff; font-weight:600; }
+  .mapa > ul > li > span { background:rgba(128,128,128,.18); font-weight:600; }
+  .mapa li { position:relative; padding-top:8px; }
+  .mapa li::before { content:""; position:absolute; left:-14px; top:0; bottom:0; border-left:1px solid rgba(128,128,128,.6); }
+  .mapa li:last-child::before { bottom:auto; height:24px; }
+  .mapa li::after { content:""; position:absolute; left:-14px; top:24px; width:14px; border-top:1px solid rgba(128,128,128,.6); }
 </style>
 </head>
 <body>
@@ -37,6 +55,7 @@
     <h1><a href="../" style="text-decoration:none">CiclApp</a></h1>
     <nav class="secoes">
       <a href="./" aria-current="page">Estudos</a>
+      <a href="../foco/">Foco</a>
       <a href="../treino/">Treino</a>
       <a href="../bug/">Reportar bug</a>
     </nav>
@@ -57,11 +76,7 @@
           <input type="text" id="nova-tema" autocomplete="off" />
           <label for="nova-explicacao">Sua explicação</label>
           <textarea id="nova-explicacao"></textarea>
-          <div class="linha-acoes">
-            <button type="button" id="nova-gravar">Gravar explicação</button>
-            <button type="button" id="nova-retranscrever" class="hidden">Transcrever de novo</button>
-            <span id="nova-dica-voz" class="muted">Escreva ou fale; a fala vira texto aqui para você conferir.</span>
-          </div>
+          <div id="nova-ditado"></div>
           <details id="nova-material-bloco">
             <summary>Material de apoio (opcional)</summary>
             <p class="muted">Com o material, a IA também mostra quanto dele a sua explicação cobriu. Cole o texto ou escolha fotos das páginas.</p>
@@ -86,6 +101,8 @@
   import { $, escapeHtml, iniciarLogin } from "../comum.js";
   import { chamar, lerJson } from "./ia.js";
   import { iniciarNova, abrirRascunho, fecharNova } from "./nova.js";
+  import { cancelarDitados } from "./ditado.js";
+  import { blocoDeFerramentas, pararLeitura } from "./ferramentas.js";
 
   let allRecords = [];
   let selectedTag = null;
@@ -100,7 +117,7 @@
   });
   iniciarLogin({
     aoEntrar: (user) => { abrirRascunho(user.uid); loadRecords(); },
-    aoSair: fecharNova,
+    aoSair: () => { cancelarDitados(); pararLeitura(); fecharNova(); },
   });
 
   async function loadRecords() {
@@ -220,6 +237,8 @@
       details.appendChild(ul);
       card.appendChild(details);
     }
+
+    if (parsed?.resumo) card.appendChild(blocoDeFerramentas(record, parsed));
 
     const tagsWrap = document.createElement("div");
     tagsWrap.style.marginTop = "10px";
