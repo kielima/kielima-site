@@ -3,27 +3,30 @@
 // A generate-review devolve resumo, perguntas e tags e já guarda em study_generations,
 // que é de onde a página Estudos lê.
 import { $ } from "../comum.js";
-import { chamar, ErroDeConexao, lerOcr, paraBase64 } from "./ia.js";
-import { gravar, podeGravar, microfoneBloqueadoNoSite, LIMITE_MINUTOS } from "./gravador.js";
+import { chamar, ErroDeConexao, lerOcr } from "./ia.js";
+import { criarDitado } from "./ditado.js";
 
 const MAX_LADO_FOTO = 2000; // px; mantém a letra legível sem estourar o envio
-// Cópia do site no Firebase Hosting, que não bloqueia o microfone (mesma conta, mesmos dados).
-const ENDERECO_COM_VOZ = "https://ciclapp-1180a.web.app/estudos/";
 const CAMPOS = ["nova-tema", "nova-explicacao", "nova-material"];
 
 let chaveRascunho = null;
-let gravacao = null;       // gravação em andamento
-let audioPendente = null;  // áudio já gravado cuja transcrição falhou
+let ditado = null;
 let ocupado = false;
 let aoCriar = () => {};
 
-/** Liga o formulário. `criada({ id, tema, response_json, tags, created_at })` roda quando a IA responde. */
+/** Liga o formulário. `criada(registro)` roda quando a IA responde. */
 export function iniciarNova(criada) {
   aoCriar = criada;
   $("nova-abrir").addEventListener("click", () => { mostrarFormulario(true); $("nova-tema").focus(); });
   $("nova-fechar").addEventListener("click", () => mostrarFormulario(false));
-  $("nova-gravar").addEventListener("click", () => (gravacao ? pararETranscrever() : comecarAGravar()));
-  $("nova-retranscrever").addEventListener("click", () => transcrever());
+  ditado = criarDitado({
+    rotulo: "Gravar explicação",
+    dica: "Escreva ou fale; a fala vira texto aqui para você conferir.",
+    aoTexto: (texto) => acrescentar("nova-explicacao", texto),
+    situacao,
+    aoMudar: atualizar,
+  });
+  $("nova-ditado").replaceWith(ditado.elemento);
   $("nova-arquivos").addEventListener("change", (e) => {
     const arquivos = [...e.target.files];
     e.target.value = "";
@@ -31,17 +34,7 @@ export function iniciarNova(criada) {
   });
   $("nova-form").addEventListener("submit", (e) => { e.preventDefault(); gerar(); });
   CAMPOS.forEach((id) => $(id).addEventListener("input", () => { salvarRascunho(); atualizar(); }));
-  addEventListener("beforeunload", (e) => { if (gravacao || audioPendente || ocupado) e.preventDefault(); });
-  if (!podeGravar()) {
-    $("nova-gravar").classList.add("hidden");
-    $("nova-dica-voz").textContent = "Este navegador não grava áudio; escreva a explicação.";
-  } else if (microfoneBloqueadoNoSite()) {
-    $("nova-gravar").classList.add("hidden");
-    const link = document.createElement("a");
-    link.href = ENDERECO_COM_VOZ;
-    link.textContent = "abra esta página no outro endereço";
-    $("nova-dica-voz").replaceChildren("Aqui o microfone está bloqueado pelo site. Para falar em vez de escrever, ", link, ".");
-  }
+  addEventListener("beforeunload", (e) => { if (ocupado) e.preventDefault(); });
   atualizar();
 }
 
@@ -56,11 +49,8 @@ export function abrirRascunho(uid) {
   atualizar();
 }
 
-/** Ao sair da conta: solta o microfone e tira o texto da tela (o rascunho continua guardado). */
+/** Ao sair da conta: tira o texto da tela (o rascunho continua guardado). */
 export function fecharNova() {
-  gravacao?.cancelar();
-  gravacao = null;
-  audioPendente = null;
   chaveRascunho = null;
   CAMPOS.forEach((id) => { $(id).value = ""; });
   situacao("");
@@ -87,12 +77,7 @@ function situacao(texto, erro = false) {
 }
 
 function atualizar() {
-  const gravando = !!gravacao;
-  $("nova-gravar").textContent = gravando ? "Parar e transcrever" : "Gravar explicação";
-  $("nova-gravar").classList.toggle("perigo", gravando);
-  $("nova-gravar").disabled = ocupado;
-  $("nova-retranscrever").classList.toggle("hidden", !audioPendente || gravando);
-  $("nova-retranscrever").disabled = ocupado;
+  const gravando = ditado.gravando || ditado.transcrevendo;
   $("nova-arquivos").disabled = ocupado || gravando;
   $("nova-fechar").disabled = ocupado || gravando;
   // Durante um pedido os textos ficam travados, para nada digitado se perder quando ele termina.
@@ -104,60 +89,15 @@ function atualizar() {
 async function ocupar(tarefa) {
   if (ocupado) return;
   ocupado = true;
+  ditado.travar(true);
   atualizar();
-  try { await tarefa(); } finally { ocupado = false; atualizar(); }
+  try { await tarefa(); } finally { ocupado = false; ditado.travar(false); atualizar(); }
 }
 
 function acrescentar(id, texto) {
   const campo = $(id);
   campo.value = [campo.value.trimEnd(), texto].filter(Boolean).join("\n\n");
   salvarRascunho();
-}
-
-const tempo = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-
-async function comecarAGravar() {
-  await ocupar(async () => {
-    try {
-      situacao("Abrindo o microfone…");
-      gravacao = await gravar({
-        aoPassar: (s) => situacao(`Gravando… ${tempo(s)} (até ${LIMITE_MINUTOS} minutos por vez)`),
-        aoLimite: () => pararETranscrever(),
-      });
-      audioPendente = null;
-      situacao("Gravando… 0:00");
-    } catch (e) {
-      situacao(e.message, true);
-    }
-  });
-}
-
-async function pararETranscrever() {
-  const atual = gravacao;
-  if (!atual) return;
-  gravacao = null;
-  audioPendente = await atual.parar();
-  await transcrever();
-}
-
-async function transcrever() {
-  if (!audioPendente) return;
-  await ocupar(async () => {
-    situacao("Transcrevendo…");
-    try {
-      const { data } = await chamar("POST", {
-        action: "transcribe",
-        audioBase64: await paraBase64(audioPendente),
-        mimeType: audioPendente.type,
-      });
-      audioPendente = null;
-      if (!data?.trim()) { situacao("Não ouvi nenhuma fala na gravação. Confira o microfone e grave de novo.", true); return; }
-      acrescentar("nova-explicacao", data.trim());
-      situacao("Transcrição pronta. Confira e corrija o texto antes de gerar.");
-    } catch (e) {
-      situacao(`Não consegui transcrever: ${e.message} A gravação continua aqui; toque em "Transcrever de novo".`, true);
-    }
-  });
 }
 
 /** Reduz a foto e devolve JPEG em base64 (a rotação da câmera já vem aplicada). */
@@ -214,7 +154,7 @@ async function gerar() {
   const tema = $("nova-tema").value.trim();
   const transcricao = $("nova-explicacao").value.trim();
   const materialMarkdown = $("nova-material").value.trim();
-  if (gravacao || !tema || !transcricao) return;
+  if (ditado.gravando || ditado.transcrevendo || !tema || !transcricao) return;
   await ocupar(async () => {
     situacao("Gerando resumo e perguntas… pode levar um ou dois minutos.");
     try {
@@ -223,7 +163,6 @@ async function gerar() {
       });
       if (id) {
         CAMPOS.forEach((c) => { $(c).value = ""; });
-        audioPendente = null;
         salvarRascunho();
         $("nova-material-bloco").open = false;
         mostrarFormulario(false);
@@ -232,7 +171,10 @@ async function gerar() {
         // A IA respondeu, mas o banco não gravou: mantém o rascunho para não perder nada.
         situacao("A síntese foi gerada, mas não ficou salva na nuvem. Copie o que precisar antes de sair desta página.", true);
       }
-      aoCriar({ id, tema, response_json: data, tags: tags || [], created_at: new Date().toISOString() });
+      aoCriar({
+        id, tema, response_json: data, tags: tags || [], material_markdown: materialMarkdown || null,
+        created_at: new Date().toISOString(),
+      });
     } catch (e) {
       situacao(e instanceof ErroDeConexao
         ? `${e.message} A síntese pode ter sido salva mesmo assim: recarregue a página e veja a lista antes de gerar de novo. Seu texto continua guardado.`
