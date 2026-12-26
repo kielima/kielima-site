@@ -11,3 +11,11 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
+
+# Exceção (26/12/2026, aprovada pela Kiê): a página de estudos do CiclApp grava
+# a explicação falada, então só ela pode pedir o microfone, e só para o próprio
+# site; o navegador ainda pergunta à pessoa. O "!" tira o valor da regra geral:
+# sem ele, a Cloudflare juntaria os dois e o bloqueio continuaria valendo.
+/ciclapp/estudos/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=()
