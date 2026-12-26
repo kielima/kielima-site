@@ -8,6 +8,19 @@
 <style>
   details.q summary { cursor:pointer; }
   #tag-input { font-size:13px; width:100px; padding:3px 6px; }
+  #nova { margin-bottom:16px; }
+  #nova-form { display:flex; flex-direction:column; gap:8px; margin:0; }
+  #nova-form label { font-size:14px; margin-top:6px; }
+  #nova-form input[type=text], #nova-form textarea { width:100%; }
+  #nova-form textarea { min-height:140px; resize:vertical; }
+  #nova-material-bloco { margin:6px 0; }
+  #nova-material-bloco label, #nova-arquivos { display:block; }
+  #nova-material-bloco summary { cursor:pointer; }
+  #nova-material-bloco > * + * { margin-top:8px; }
+  #nova-arquivos { max-width:100%; border:none; padding:0; }
+  #nova-situacao { margin:8px 0 0; }
+  #nova-situacao:empty { display:none; }
+  button:disabled { opacity:.5; cursor:default; }
 </style>
 </head>
 <body>
@@ -34,36 +47,66 @@
   </header>
   <div class="container">
     <nav id="tag-nav" class="lateral"></nav>
-    <main id="content"></main>
+    <main>
+      <section id="nova" aria-label="Nova síntese">
+        <button class="primary" id="nova-abrir">Nova síntese</button>
+        <form id="nova-form" class="card hidden">
+          <h3>Nova síntese</h3>
+          <span class="muted">Explique o tema com as suas palavras. A IA devolve um resumo, as lacunas e perguntas de revisão.</span>
+          <label for="nova-tema">Tema</label>
+          <input type="text" id="nova-tema" autocomplete="off" />
+          <label for="nova-explicacao">Sua explicação</label>
+          <textarea id="nova-explicacao"></textarea>
+          <div class="linha-acoes">
+            <button type="button" id="nova-gravar">Gravar explicação</button>
+            <button type="button" id="nova-retranscrever" class="hidden">Transcrever de novo</button>
+            <span id="nova-dica-voz" class="muted">Escreva ou fale; a fala vira texto aqui para você conferir.</span>
+          </div>
+          <details id="nova-material-bloco">
+            <summary>Material de apoio (opcional)</summary>
+            <p class="muted">Com o material, a IA também mostra quanto dele a sua explicação cobriu. Cole o texto ou escolha fotos das páginas.</p>
+            <label for="nova-arquivos">Fotos ou arquivo de texto (.txt, .md)</label>
+            <input type="file" id="nova-arquivos" accept="image/*,.txt,.md,text/plain" multiple />
+            <label for="nova-material">Texto do material</label>
+            <textarea id="nova-material"></textarea>
+          </details>
+          <div class="linha-acoes">
+            <button class="primary" id="nova-gerar">Gerar síntese</button>
+            <button type="button" id="nova-fechar">Fechar</button>
+          </div>
+        </form>
+        <p id="nova-situacao" class="muted" role="status"></p>
+      </section>
+      <div id="content"></div>
+    </main>
   </div>
 </div>
 
 <script type="module">
-  import { auth, $, escapeHtml, iniciarLogin, SUPABASE_URL, SUPABASE_ANON_KEY } from "../comum.js";
-
-  const FUNCTION_URL = SUPABASE_URL + "/functions/v1/generate-review";
+  import { $, escapeHtml, iniciarLogin } from "../comum.js";
+  import { chamar, lerJson } from "./ia.js";
+  import { iniciarNova, abrirRascunho, fecharNova } from "./nova.js";
 
   let allRecords = [];
   let selectedTag = null;
 
-  iniciarLogin({ aoEntrar: () => loadRecords() });
-
-  async function authedFetch(method, body) {
-    const token = await auth.currentUser.getIdToken();
-    const res = await fetch(FUNCTION_URL, {
-      method,
-      headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    const responseJson = await res.json();
-    if (!res.ok || !responseJson.success) throw new Error(responseJson.error || "Erro " + res.status);
-    return responseJson;
-  }
+  iniciarNova((record) => {
+    // Entra na lista na hora, sem depender de um novo carregamento.
+    allRecords = [record, ...allRecords];
+    selectedTag = null;
+    renderTagNav();
+    renderContent();
+    $("content").firstElementChild?.scrollIntoView({ block: "center" });
+  });
+  iniciarLogin({
+    aoEntrar: (user) => { abrirRascunho(user.uid); loadRecords(); },
+    aoSair: fecharNova,
+  });
 
   async function loadRecords() {
     $("content").innerHTML = "<p class='muted'>Carregando…</p>";
     try {
-      const { data } = await authedFetch("GET");
+      const { data } = await chamar("GET");
       allRecords = data || [];
       renderTagNav();
       renderContent();
@@ -93,27 +136,6 @@
     });
   }
 
-  /** Extrai o primeiro bloco {...} balanceado (resposta do Claude pode vir com texto em volta). */
-  function extractJsonBlock(raw) {
-    if (!raw) return null;
-    const start = raw.indexOf("{");
-    if (start === -1) return null;
-    let depth = 0, inString = false, escaped = false;
-    for (let i = start; i < raw.length; i++) {
-      const c = raw[i];
-      if (inString) {
-        if (escaped) escaped = false;
-        else if (c === "\\") escaped = true;
-        else if (c === '"') inString = false;
-        continue;
-      }
-      if (c === '"') inString = true;
-      else if (c === "{") depth++;
-      else if (c === "}") { depth--; if (depth === 0) return raw.slice(start, i + 1); }
-    }
-    return null;
-  }
-
   function renderContent() {
     const main = $("content");
     const list = selectedTag ? allRecords.filter((r) => (r.tags || []).includes(selectedTag)) : allRecords;
@@ -129,11 +151,8 @@
     const card = document.createElement("div");
     card.className = "card";
 
-    let parsed = null;
-    try {
-      const block = extractJsonBlock(record.response_json);
-      parsed = JSON.parse(block || record.response_json);
-    } catch { /* mostra só tema/data/tags se o JSON vier inesperado */ }
+    // Se o JSON vier inesperado, mostra só tema/data/tags.
+    const parsed = lerJson(record.response_json);
 
     const title = document.createElement("h3");
     title.textContent = record.tema || "(sem tema)";
@@ -158,6 +177,29 @@
       parsed.conceitos.forEach((c) => {
         const li = document.createElement("li");
         li.textContent = `${c.nome}: ${c.explicacao}`;
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+    }
+
+    if (Number.isFinite(parsed?.cobertura?.percentual)) {
+      const p = document.createElement("p");
+      p.textContent = `Sua explicação cobriu cerca de ${parsed.cobertura.percentual}% do material.`;
+      card.appendChild(p);
+    }
+
+    const lacunas = [
+      ...(parsed?.lacunas || []).map((l) => [l.ponto, l.sugestao].filter(Boolean).join(": ")),
+      ...(parsed?.cobertura?.faltando || []).map((f) => `${f} (está no material, faltou na explicação)`),
+    ];
+    if (lacunas.length) {
+      const strong = document.createElement("strong");
+      strong.textContent = "Para reforçar";
+      card.appendChild(strong);
+      const ul = document.createElement("ul");
+      lacunas.forEach((texto) => {
+        const li = document.createElement("li");
+        li.textContent = texto;
         ul.appendChild(li);
       });
       card.appendChild(ul);
@@ -212,15 +254,18 @@
       };
       tagsWrap.appendChild(addInput);
     };
-    renderTags();
-    card.appendChild(tagsWrap);
+    // Sem id, a síntese não ficou na nuvem e não há tags para editar.
+    if (record.id) {
+      renderTags();
+      card.appendChild(tagsWrap);
+    }
 
     return card;
   }
 
   async function saveTags(record) {
     try {
-      await authedFetch("POST", { action: "update_tags", id: record.id, tags: record.tags });
+      await chamar("POST", { action: "update_tags", id: record.id, tags: record.tags });
       renderTagNav();
     } catch (e) {
       alert("Não consegui salvar as tags: " + e.message);
