@@ -52,3 +52,41 @@ th { font-weight: 600; opacity: .8; }
   nav.lateral button { display: inline-block; width: auto; margin: 0; }
   main { padding: 14px; }
 }
+
+/* Botão flutuante "Reportar bug" (bug/fab.js), em todas as páginas. */
+#ciclapp-bug-fab {
+  position: fixed; z-index: 1000; width: 44px; height: 44px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: none; background: var(--realce); color: #fff;
+  opacity: .85; touch-action: none; user-select: none;
+  /* sem sombra: fica igual ao botão do app */
+}
+#ciclapp-bug-fab:hover, #ciclapp-bug-fab:focus-visible { opacity: 1; background: var(--realce); }
+#ciclapp-bug-fab:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+/* Espaço no fim da página para rolar o último controle para fora do botão. */
+body.com-bug-fab { padding-bottom: 72px; }
+.bug-capturando, .bug-capturando * { cursor: progress !important; }
+
+#ciclapp-bug-dialogo {
+  width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto;
+  padding: 0; border: 1px solid var(--linha); border-radius: 12px;
+  background: var(--fundo); color: var(--texto);
+}
+#ciclapp-bug-dialogo::backdrop { background: rgba(0, 0, 0, .5); }
+.bug-dlg { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.bug-dlg h2 { margin: 0 0 6px; font-size: 18px; }
+.bug-dlg label { font-size: 13px; opacity: .8; margin-top: 8px; }
+.bug-dlg input[type=text], .bug-dlg textarea { width: 100%; }
+.bug-dlg textarea { min-height: 120px; resize: vertical; }
+.bug-dlg-print img {
+  display: block; max-width: 100%; max-height: 38vh; margin: 0 auto;
+  border: 1px solid var(--linha); border-radius: 8px; object-fit: contain;
+}
+.bug-dlg label.bug-dlg-check { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: 1; }
+.bug-dlg-print p, .bug-dlg-semprint { margin: 4px 0; }
+.bug-dlg-acoes { justify-content: flex-end; margin-top: 8px; }
+.bug-dlg-status:empty { display: none; }
+.bug-aviso {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 1001;
+  background: var(--realce); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px;
+}

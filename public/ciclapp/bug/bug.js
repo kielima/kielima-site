@@ -2,9 +2,8 @@
 // confere o login do Firebase e a lista BUG_REPORT_EMAILS e grava o relato na tabela
 // bug_reports do Supabase do CiclApp. Nenhuma chave de escrita mora aqui: só o anon
 // key (público) e o token do próprio login.
-import { $, iniciarLogin, SUPABASE_URL, SUPABASE_ANON_KEY } from "../comum.js";
-
-const FUNCTION_URL = `${SUPABASE_URL}/functions/v1/report-bug`;
+import { $, iniciarLogin } from "../comum.js";
+import { enviarRelato, contexto } from "./envio.js";
 let usuario = null;
 
 iniciarLogin({
@@ -34,28 +33,15 @@ $("bug-form").addEventListener("submit", async (ev) => {
   const botao = $("bug-enviar");
   botao.disabled = true;
   status("Enviando…");
-  try {
-    const token = await usuario.getIdToken();
-    const resp = await fetch(FUNCTION_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token },
-      body: JSON.stringify({
-        titulo,
-        descricao: `${descricao}\n\nPágina: ${document.referrer || location.href}\nNavegador: ${navigator.userAgent}`,
-        origem: "site",
-        email: usuario.email || "",
-      }),
-    });
-    const dados = await resp.json().catch(() => ({}));
-    if (resp.ok && dados.success) {
-      status(`Recebido! Virou o relato #${dados.data?.report_id ?? "?"}. Valeu!`, "ok");
-      $("bug-form").reset();
-    } else {
-      status(dados.error || `Erro ${resp.status}.`, "erro");
-    }
-  } catch (e) {
-    status("Falha ao enviar: " + e.message, "erro");
-  } finally {
-    botao.disabled = false;
+  const r = await enviarRelato(usuario, {
+    titulo,
+    descricao: descricao + contexto(document.referrer || location.href),
+  });
+  if (r.ok) {
+    status(`Recebido! Virou o relato #${r.reportId}. Valeu!`, "ok");
+    $("bug-form").reset();
+  } else {
+    status(r.erro, "erro");
   }
+  botao.disabled = false;
 });
