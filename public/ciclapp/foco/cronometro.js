@@ -7,6 +7,7 @@ export const FERRAMENTAS = {
   pomodoro: { nome: "Pomodoro", texto: "Um bloco de foco e uma pausa curta." },
   botao_5min: { nome: "Botão de 5 minutos", texto: "Só 5 minutos. Parar antes também conta como vitória." },
   pomodoro_invertido: { nome: "Pomodoro invertido", texto: "Sem tempo marcado: comece quando quiser e pare quando sentir que deu." },
+  agrupar_prazer: { nome: "Agrupar com prazer", texto: "Junte a tarefa chata com algo bom: música, lanche, companhia." },
   hiperfoco: { nome: "Hiperfoco protegido", texto: "Tempo livre, com um lembrete de água ou pausa a cada 90 minutos." },
 };
 

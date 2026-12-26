@@ -1,9 +1,14 @@
-// Ferramentas de cada síntese, as mesmas do app: pré-teste, mapa visual, explicar em voz
-// alta e ouvir. A IA é a da generate-review; o servidor não guarda esses resultados, então
-// o mapa e as últimas coberturas ficam só neste navegador (localStorage, por conta).
+// Ferramentas de cada síntese, as mesmas do app: treinar perguntas, pré-teste, mapa visual,
+// explicar em voz alta, ouvir e relatório. A IA é a da generate-review; o servidor não guarda
+// esses resultados, então o mapa e as últimas coberturas ficam só neste navegador (localStorage,
+// por conta), e as fotos no IndexedDB (imagens.js).
 import { auth, criar } from "../comum.js";
-import { chamar, lerJson } from "./ia.js";
 import { criarDitado } from "./ditado.js";
+import { guardarImagens, lerImagens } from "./imagens.js";
+import { emCanvas, emJpeg } from "./material.js";
+import { galeria, lerCobertura, linhaDeSituacao, lista, listaHtml, pedir, textos } from "./pecas.js";
+import { montarRelatorio } from "./relatorio.js";
+import { montarTreinar } from "./treinar.js";
 
 const MAX_REFERENCIA = 12_000; // mesmo corte do app para pré-teste e mapa
 const MAX_TRECHO = 220;        // trechos curtos: o Chrome corta falas longas no meio
@@ -18,10 +23,12 @@ export function blocoDeFerramentas(registro, sintese) {
 
 function montarBloco(registro, sintese) {
   const ferramentas = [
+    ["Treinar perguntas", montarTreinar],
     ["Pré-teste", montarPreTeste],
     ["Mapa visual", montarMapa],
     ["Explicar em voz alta", montarExplicar],
     ["Ouvir", montarOuvir],
+    ["Relatório", montarRelatorio],
   ];
   const barra = criar("div", { className: "linha-acoes" });
   const bloco = criar("div", { className: "ferramentas" }, barra);
@@ -49,9 +56,6 @@ function montarBloco(registro, sintese) {
 
 // ── Conteúdo e memória do navegador ─────────────────────────────────────────
 
-const lista = (v) => (Array.isArray(v) ? v : []);
-const textos = (v) => lista(v).map((t) => String(t ?? "").trim()).filter(Boolean);
-
 function textoDaSintese(registro, s) {
   const conceitos = lista(s.conceitos).map((c) => `- ${c.nome}: ${c.explicacao}`);
   return [`Tema: ${registro.tema}`, `Resumo: ${s.resumo}`, conceitos.length ? "Conceitos:\n" + conceitos.join("\n") : ""]
@@ -72,28 +76,6 @@ function guardar(registro, novo) {
   const k = chave(registro);
   if (!k) return;
   try { localStorage.setItem(k, JSON.stringify({ ...lembrar(registro), ...novo })); } catch { /* segue sem guardar */ }
-}
-
-// ── Peças comuns ────────────────────────────────────────────────────────────
-
-function linhaDeSituacao() {
-  const el = criar("p", { className: "situacao muted" });
-  el.setAttribute("role", "status");
-  return [el, (texto, erro = false) => {
-    el.textContent = texto;
-    el.className = "situacao " + (erro ? "erro" : "muted");
-  }];
-}
-
-const listaHtml = (itens) => criar("ul", {}, ...itens.map((t) => criar("li", {}, t)));
-
-/** Pede à IA e devolve o JSON lido; `validar` devolve null quando a resposta não serve. */
-async function pedir(corpo, validar) {
-  const { data } = await chamar("POST", corpo);
-  const lido = lerJson(data);
-  const valido = lido && validar(lido);
-  if (!valido) throw new Error("A IA respondeu em um formato inesperado. Tente de novo.");
-  return valido;
 }
 
 // ── Pré-teste ───────────────────────────────────────────────────────────────
@@ -236,21 +218,46 @@ function montarMapa(registro, s) {
     gerar.disabled = false;
   };
 
+  // Foto do mapa feito à mão, guardada só neste navegador.
+  const foto = criar("div");
+  const escolher = criar("input", { type: "file", accept: "image/*" });
+  const remover = criar("button", { type: "button", className: "mini" }, "Remover foto");
+  const mostrarFoto = (imagens) => {
+    foto.replaceChildren(...(imagens.length ? [galeria(imagens)] : []));
+    remover.classList.toggle("hidden", !imagens.length);
+  };
+  escolher.onchange = async () => {
+    const arquivo = escolher.files[0];
+    escolher.value = "";
+    if (!arquivo) return;
+    try {
+      const imagens = [{ blob: await emJpeg(await emCanvas(arquivo)), legenda: "Meu mapa" }];
+      await guardarImagens("mapa", registro.id, imagens);
+      mostrarFoto(imagens);
+      situacao("A foto fica guardada só neste navegador.");
+    } catch (e) {
+      situacao("Não consegui guardar a foto: " + e.message, true);
+    }
+  };
+  remover.onclick = async () => {
+    try {
+      await guardarImagens("mapa", registro.id, []);
+      mostrarFoto([]);
+      situacao("Foto removida.");
+    } catch (e) {
+      situacao("Não consegui remover a foto: " + e.message, true);
+    }
+  };
+  mostrarFoto([]);
+  lerImagens("mapa", registro.id).then(mostrarFoto);
+  const blocoDaFoto = registro.id
+    ? criar("div", {}, criar("label", {}, "Foto do seu mapa feito à mão ", escolher), foto, remover) : null;
+
   desenhar(lerMapa(lembrar(registro).mapa || {}));
-  return criar("div", { style: "display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:8px" }, area, gerar, aviso);
+  return criar("div", { style: "display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:8px" }, area, gerar, blocoDaFoto, aviso);
 }
 
 // ── Explicar em voz alta ────────────────────────────────────────────────────
-
-export function lerCobertura(json) {
-  const percentual = Number(json.percentual);
-  if (json.percentual == null || !Number.isFinite(percentual)) return null;
-  return {
-    percentual: Math.round(Math.min(100, Math.max(0, percentual))),
-    cobertos: textos(json.cobertos),
-    faltando: textos(json.faltando),
-  };
-}
 
 function montarExplicar(registro, s) {
   const [aviso, situacao] = linhaDeSituacao();
