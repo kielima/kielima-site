@@ -148,8 +148,6 @@ function criarDialogo() {
           armazenamento privado do CiclApp e não fica salvo neste aparelho.</p>
       </div>
       <p class="bug-dlg-semprint muted" hidden></p>
-      <label for="bug-dlg-titulo">Título curto</label>
-      <input id="bug-dlg-titulo" name="titulo" type="text" maxlength="160" placeholder="Ex.: Treino não salva a carga" />
       <label for="bug-dlg-descricao">O que aconteceu</label>
       <textarea id="bug-dlg-descricao" name="descricao" maxlength="8000"
         placeholder="O que você fez, o que apareceu e o que esperava."></textarea>
@@ -190,9 +188,8 @@ function criarDialogo() {
 
   q("form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    const titulo = q("#bug-dlg-titulo").value.trim();
     const descricao = q("#bug-dlg-descricao").value.trim();
-    if (!titulo || !descricao) { status("Preencha o título e o que aconteceu.", "erro"); return; }
+    if (!descricao) { status("Conte o que aconteceu.", "erro"); return; }
     const usuario = auth.currentUser;
     if (!usuario) { atualizarLogin(); status("Entre com a conta Google primeiro.", "erro"); return; }
 
@@ -201,7 +198,6 @@ function criarDialogo() {
     botao.disabled = true;
     status(anexar ? "Enviando com o print…" : "Enviando…");
     const r = await enviarRelato(usuario, {
-      titulo,
       descricao: descricao + contexto(location.href),
       printBase64: anexar ? printAtual.base64 : null,
     });
@@ -228,7 +224,7 @@ function criarDialogo() {
       status("");
       atualizarLogin();
       d.showModal();
-      q("#bug-dlg-titulo").focus();
+      q("#bug-dlg-descricao").focus();
     },
   };
 }

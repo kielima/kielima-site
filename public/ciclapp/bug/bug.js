@@ -19,10 +19,9 @@ function status(texto, tipo = "") {
 
 $("bug-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const titulo = $("bug-titulo").value.trim();
   const descricao = $("bug-descricao").value.trim();
-  if (!titulo || !descricao) {
-    status("Preencha o título e a descrição.", "erro");
+  if (!descricao) {
+    status("Conte o que aconteceu.", "erro");
     return;
   }
   if (!usuario) {
@@ -34,7 +33,6 @@ $("bug-form").addEventListener("submit", async (ev) => {
   botao.disabled = true;
   status("Enviando…");
   const r = await enviarRelato(usuario, {
-    titulo,
     descricao: descricao + contexto(document.referrer || location.href),
   });
   if (r.ok) {
