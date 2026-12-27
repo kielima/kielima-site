@@ -4,8 +4,9 @@
 // documentos aqui exige mudar o mapper lá também.
 import { app, $, escapeHtml, iniciarLogin, SUPABASE_URL, SUPABASE_ANON_KEY } from "../comum.js";
 import {
-  getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, query, orderBy, limit,
+  getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { criarImportacao } from "./importar.js";
 
 const db = getFirestore(app);
 const ABAS = ["fichas", "historico", "evolucao"];
@@ -15,6 +16,7 @@ let fichas = [];
 let sessoes = [];
 let carregado = { fichas: false, sessoes: false };
 let editando = null;
+let importacao = null; // tela "Importar de arquivo" aberta (importar.js)
 let cancelarAssinaturas = [];
 let exercicioEvolucao = null;
 let filtroFicha = "";
@@ -35,13 +37,16 @@ iniciarLogin({
     sessoes = [];
     carregado = { fichas: false, sessoes: false };
     editando = null;
+    importacao = null;
   },
 });
 
 document.querySelectorAll("#abas button").forEach((b) => {
   b.addEventListener("click", () => {
     if (editando && !confirm("Descartar as alterações da ficha?")) return;
+    if (importacao && !importacao.podeSair()) return;
     editando = null;
+    importacao = null;
     aba = b.dataset.aba;
     history.replaceState(null, "", "#" + aba);
     render();
@@ -59,12 +64,12 @@ function assinar() {
         .map((d) => ({ id: d.id, ...d.data() }))
         .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")) || (a.name || "").localeCompare(b.name || ""));
       carregado.fichas = true;
-      if (!editando) render();
+      if (!editando && !importacao) render();
     }, falha),
     onSnapshot(query(collection(db, "users", uid, "workout_sessions"), orderBy("startedAt", "desc"), limit(500)), (snap) => {
       sessoes = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((s) => s.completed);
       carregado.sessoes = true;
-      if (!editando) render();
+      if (!editando && !importacao) render();
     }, falha),
   ];
 }
@@ -73,6 +78,7 @@ function render() {
   document.querySelectorAll("#abas button").forEach((b) => b.classList.toggle("active", b.dataset.aba === aba));
   const main = $("content");
   if (editando) return renderEditor(main);
+  if (importacao) return importacao.mostrar(main);
   if (aba === "fichas") return renderFichas(main);
   if (aba === "historico") return renderHistorico(main);
   return renderEvolucao(main);
@@ -106,13 +112,17 @@ function renderFichas(main) {
   }
   main.innerHTML = `
     <div class="linha-acoes" style="justify-content:space-between;margin-bottom:12px">
-      <button class="primary" id="nova-ficha">Nova ficha</button>
+      <div class="linha-acoes">
+        <button class="primary" id="nova-ficha">Nova ficha</button>
+        <button id="importar-ficha">Importar de arquivo</button>
+      </div>
       <span class="muted">O que você muda aqui chega ao app quando ele abrir o treino (ou em até 1 hora).</span>
     </div>
     ${fichas.length ? "" : aviso("Nenhuma ficha ainda. As fichas do app aparecem aqui depois que ele sincronizar: abra a parte de treino no celular com internet.")}
     ${fichas.map(cartaoFicha).join("")}
   `;
   $("nova-ficha").onclick = () => abrirEditor(null);
+  $("importar-ficha").onclick = abrirImportacao;
   main.querySelectorAll("[data-editar]").forEach((b) => {
     b.onclick = () => abrirEditor(fichas.find((f) => f.id === b.dataset.editar));
   });
@@ -290,6 +300,28 @@ function renderEditor(main) {
   };
 }
 
+// Catálogo público de exercícios, só leitura: a mesma tabela do app (SupabaseExerciseRepository).
+async function consultarCatalogo(filtro) {
+  const colunas = "id,name,category,primary_muscle_group,secondary_muscle_group," +
+    "recovery_min_hours,recovery_total_hours,recovery_min_hours_light,recovery_total_hours_light";
+  const url = `${SUPABASE_URL}/rest/v1/exercises?select=${colunas}&order=name&${filtro}`;
+  const res = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY } });
+  if (!res.ok) throw new Error("Supabase respondeu " + res.status);
+  return res.json();
+}
+
+const doCatalogo = (x) => ({
+  exerciseName: x.name,
+  primaryMuscleGroup: x.primary_muscle_group || "",
+  secondaryMuscleGroup: x.secondary_muscle_group,
+  recoveryMinHours: x.recovery_min_hours,
+  recoveryTotalHours: x.recovery_total_hours,
+  recoveryMinHoursLight: x.recovery_min_hours_light,
+  recoveryTotalHoursLight: x.recovery_total_hours_light,
+  sourceType: "remote",
+  sourceId: String(x.id),
+});
+
 async function buscarCatalogo(termo) {
   const alvo = $("ed-resultados");
   termo = termo.trim();
@@ -299,15 +331,8 @@ async function buscarCatalogo(termo) {
     return;
   }
   alvo.innerHTML = aviso("Buscando…");
-  // Mesma consulta do app (SupabaseExerciseRepository): catálogo público, só leitura.
-  const colunas = "id,name,category,primary_muscle_group,secondary_muscle_group," +
-    "recovery_min_hours,recovery_total_hours,recovery_min_hours_light,recovery_total_hours_light";
-  const url = `${SUPABASE_URL}/rest/v1/exercises?select=${colunas}` +
-    `&name=ilike.*${encodeURIComponent(termo)}*&order=name&limit=25`;
   try {
-    const res = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY } });
-    if (!res.ok) throw new Error("Supabase respondeu " + res.status);
-    const lista = await res.json();
+    const lista = await consultarCatalogo(`name=ilike.*${encodeURIComponent(termo)}*&limit=25`);
     if (!editando || $("ed-busca")?.value.trim() !== termo) return;
     if (!lista.length) {
       alvo.innerHTML = aviso("Nada encontrado. Use “Adicionar exercício livre”.");
@@ -318,18 +343,7 @@ async function buscarCatalogo(termo) {
         <span class="muted"> · ${escapeHtml(grupo(x.primary_muscle_group))}</span></button>`).join("");
     alvo.querySelectorAll("[data-r]").forEach((b) => {
       b.onclick = () => {
-        const x = lista[Number(b.dataset.r)];
-        editando.exercises.push(novoExercicio({
-          exerciseName: x.name,
-          primaryMuscleGroup: x.primary_muscle_group || "",
-          secondaryMuscleGroup: x.secondary_muscle_group,
-          recoveryMinHours: x.recovery_min_hours,
-          recoveryTotalHours: x.recovery_total_hours,
-          recoveryMinHoursLight: x.recovery_min_hours_light,
-          recoveryTotalHoursLight: x.recovery_total_hours_light,
-          sourceType: "remote",
-          sourceId: String(x.id),
-        }));
+        editando.exercises.push(novoExercicio(doCatalogo(lista[Number(b.dataset.r)])));
         render();
       };
     });
@@ -349,8 +363,21 @@ async function salvarFicha() {
     erro.textContent = "Todo exercício precisa de um nome (ou remova a linha vazia).";
     return;
   }
+  $("ed-salvar").disabled = true;
+  try {
+    await setDoc(doc(db, "users", uid, "workouts", f.id), documento(f));
+    editando = null;
+    render();
+  } catch (e) {
+    erro.textContent = "Não consegui salvar: " + e.message;
+    $("ed-salvar").disabled = false;
+  }
+}
+
+/** Ficha da tela → documento do Firestore, no formato que o app lê (WorkoutFirestoreMapper). */
+function documento(f) {
   const numero = (v) => (v === "" || v == null || Number.isNaN(Number(v)) ? null : Number(v));
-  const dados = {
+  return {
     name: f.name.trim(),
     type: (f.type || "").trim(),
     description: f.description || "",
@@ -374,15 +401,34 @@ async function salvarFicha() {
     updatedAt: Date.now(),
     updatedBy: "web",
   };
-  $("ed-salvar").disabled = true;
-  try {
-    await setDoc(doc(db, "users", uid, "workouts", f.id), dados);
-    editando = null;
-    render();
-  } catch (e) {
-    erro.textContent = "Não consegui salvar: " + e.message;
-    $("ed-salvar").disabled = false;
-  }
+}
+
+// ─── Importar de arquivo ─────────────────────────────────────────────────────
+
+function abrirImportacao() {
+  importacao = criarImportacao({
+    carregarCatalogo: () => consultarCatalogo("limit=1000"),
+    grupo,
+    async salvar(fichas) {
+      const lote = writeBatch(db); // todas ou nenhuma
+      const hoje = new Date().toISOString().slice(0, 10);
+      for (const { nome, exercicios } of fichas) {
+        lote.set(doc(db, "users", uid, "workouts", crypto.randomUUID()), documento({
+          name: nome,
+          type: "Musculação",
+          createdAt: hoje,
+          exercises: exercicios.map(({ item, nome: exerciseName, ...e }) =>
+            novoExercicio({ ...(item ? doCatalogo(item) : { exerciseName }), ...e })),
+        }));
+      }
+      await lote.commit();
+    },
+    fechar() {
+      importacao = null;
+      render();
+    },
+  });
+  render();
 }
 
 // ─── Histórico ───────────────────────────────────────────────────────────────
