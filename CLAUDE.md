@@ -54,7 +54,7 @@ verdade é o repositório `kielima/ced-map`** — pipeline Python de dados
 `*.geojson` gerados. Um workflow em `kielima/ced-map`
 (`.github/workflows/sync-to-site.yml`) copia esses arquivos para cá a cada
 push validado em `main`, abrindo um PR neste repositório — que passa pelo
-`npm run testar` normal e é auto-mesclado como qualquer outro. **Nunca editar
+`npm run testar` normal e espera o merge da Kiê como qualquer outro. **Nunca editar
 `public/dec/` diretamente aqui**: a próxima sincronização sobrescreve sem
 aviso. Qualquer alteração de conteúdo, filtro, cor ou dado do mapa entra pelo
 `kielima/ced-map`.
@@ -87,8 +87,8 @@ carrega — mas por ser uso pessoal, não conteúdo de portfólio, mesma lógica
 das páginas web do CiclApp (app Android pessoal de rotina). **A fonte de verdade
 é a pasta `web/` do repositório `KittyMouth/ciclapp`**; o workflow
 `.github/workflows/sync-to-site.yml` de lá copia `web/` para cá a cada mudança e
-abre um PR neste repositório, que passa pelo `npm run testar` normal e é
-auto-mesclado. **Nunca editar `public/ciclapp/` diretamente aqui**: a próxima
+abre um PR neste repositório, que passa pelo `npm run testar` normal e espera o
+merge da Kiê. **Nunca editar `public/ciclapp/` diretamente aqui**: a próxima
 sincronização sobrescreve. São três páginas: entrada (`/ciclapp/`), estudos
 (`/ciclapp/estudos/`, revisões geradas pela IA via Edge Function do Supabase) e
 treino (`/ciclapp/treino/`, fichas editáveis, histórico e evolução das cargas,
@@ -144,9 +144,11 @@ essa checagem.
 
 ## Antes de abrir um PR
 
-`npm run testar` (verificações estáticas + navegador). Todo PR que passa no CI é
-mesclado sozinho e vai ao ar sem revisão humana — o portão do site é o CI e mais
-nada.
+`npm run testar` (verificações estáticas + navegador). Nenhum PR é mesclado
+sozinho: depois que o CI passa, quem mescla é a Kiê, inclusive os PRs das
+sincronizações automáticas (`/dec` e `/ciclapp`). O merge na `main` publica o
+site (Cloudflare Workers Builds). O merge automático (`auto-merge.yml`) foi
+removido em 26/12/2026, a pedido dela.
 
 ## Botão «pedido» da metanálise (05/12/2026)
 
