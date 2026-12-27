@@ -1,6 +1,7 @@
 // Interpreta o texto de um treino pronto (PDF, print, .txt) e procura cada exercício no
 // catálogo. Só regras, sem IA e sem rede: a tela de revisão (importar.js) mostra o
 // resultado para a pessoa corrigir antes de salvar.
+// O app tem as mesmas regras em fitness/importer/: mudou aqui, mude lá, e vice-versa.
 
 const limpar = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
