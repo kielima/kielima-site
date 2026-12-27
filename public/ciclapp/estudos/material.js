@@ -88,7 +88,7 @@ function textoDaPagina({ items }) {
   return items.map((i) => (i.str ?? "") + (i.hasEOL ? "\n" : "")).join("").replace(/[ \t]+\n/g, "\n").trim();
 }
 
-async function lerPdf(arquivo, { paginas: pedido, avisar }) {
+async function lerPdf(arquivo, { paginas: pedido, avisar, lerPagina }) {
   const pdfjs = await import(URL_PDFJS);
   pdfjs.GlobalWorkerOptions.workerSrc = URL_PDFJS_WORKER;
   const carga = pdfjs.getDocument({ data: await arquivo.arrayBuffer(), isEvalSupported: false });
@@ -104,7 +104,7 @@ async function lerPdf(arquivo, { paginas: pedido, avisar }) {
     for (const [i, n] of paginas.entries()) {
       avisar(`página ${i + 1} de ${paginas.length}`);
       const pagina = await pdf.getPage(n);
-      textos.push(textoDaPagina(await pagina.getTextContent()));
+      textos.push(lerPagina(await pagina.getTextContent()));
       pagina.cleanup();
     }
     const junto = textos.filter(Boolean).join("\n\n");
@@ -142,11 +142,14 @@ async function lerPdf(arquivo, { paginas: pedido, avisar }) {
   }
 }
 
-/** Lê um arquivo de material: { texto, figuras, falha? }. `avisar(texto)` mostra o andamento. */
-export async function lerMaterial(arquivo, { paginas = "", avisar = () => {} } = {}) {
+/**
+ * Lê um arquivo de material: { texto, figuras, falha? }. `avisar(texto)` mostra o andamento;
+ * `lerPagina` troca o jeito de juntar o texto de cada página do PDF (o Treino precisa das linhas).
+ */
+export async function lerMaterial(arquivo, { paginas = "", avisar = () => {}, lerPagina = textoDaPagina } = {}) {
   let lido;
   if (arquivo.type === "application/pdf" || /\.pdf$/i.test(arquivo.name)) {
-    lido = await lerPdf(arquivo, { paginas, avisar });
+    lido = await lerPdf(arquivo, { paginas, avisar, lerPagina });
   } else if (arquivo.type.startsWith("image/")) {
     lido = await lerTela(await emCanvas(arquivo));
   } else if (arquivo.type.startsWith("text/") || /\.(txt|md)$/i.test(arquivo.name)) {

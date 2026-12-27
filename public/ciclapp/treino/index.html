@@ -25,6 +25,13 @@
   .barra-h div.trilho { background: rgba(128, 128, 128, .15); border-radius: 4px; height: 10px; }
   .barra-h div.trilho span { display: block; height: 100%; background: var(--realce); border-radius: 4px; }
   details summary { cursor: pointer; }
+  .importar .tabela td:first-child { min-width: 230px; }
+  .importar .situacao { margin-top: 4px; font-size: 13px; }
+  .importar .situacao .confira { color: var(--aviso); }
+  .importar .situacao button { margin: 4px 4px 0 0; text-align: left; }
+  .importar textarea { min-height: 180px; }
+  :root { --aviso: #d9a441; }
+  @media (prefers-color-scheme: light) { :root { --aviso: #8a5a00; } }
 </style>
 </head>
 <body>
