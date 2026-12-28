@@ -1,28 +1,31 @@
-// Ferramentas de cada síntese, as mesmas do app: treinar perguntas, pré-teste, mapa visual,
+// Ferramentas de cada síntese: segundo teste (metade nos pontos fracos), treinar perguntas, pré-teste, mapa visual,
 // explicar em voz alta, ouvir e relatório. A IA é a da generate-review; o servidor não guarda
 // esses resultados, então o mapa e as últimas coberturas ficam só neste navegador (localStorage,
 // por conta), e as fotos no IndexedDB (imagens.js).
-import { auth, criar } from "../comum.js";
+import { criar } from "../comum.js";
 import { criarDitado } from "./ditado.js";
 import { guardarImagens, lerImagens } from "./imagens.js";
 import { emCanvas, emJpeg } from "./material.js";
+import { guardar, lembrar, mudarPontos, pontosFracos } from "./memoria.js";
 import { galeria, lerCobertura, linhaDeSituacao, lista, listaHtml, pedir, textos } from "./pecas.js";
+import { assuntoDe, campoDeQuantidade, pedirTeste, pedirTesteMisto, quantidadeSugerida, responderTeste } from "./questionario.js";
 import { montarRelatorio } from "./relatorio.js";
 import { montarTreinar } from "./treinar.js";
 
-const MAX_REFERENCIA = 12_000; // mesmo corte do app para pré-teste e mapa
+const MAX_REFERENCIA = 12_000; // mesmo corte do app para o mapa
 const MAX_TRECHO = 220;        // trechos curtos: o Chrome corta falas longas no meio
-const LETRAS = "ABCDEFGHIJ";
 
 const blocos = new WeakMap(); // o bloco sobrevive quando a lista é redesenhada (troca de tag)
 
-export function blocoDeFerramentas(registro, sintese) {
-  if (!blocos.has(registro)) blocos.set(registro, montarBloco(registro, sintese));
+/** `aberta`: nome da ferramenta que já deve aparecer aberta quando o bloco nasce. */
+export function blocoDeFerramentas(registro, sintese, aberta) {
+  if (!blocos.has(registro)) blocos.set(registro, montarBloco(registro, sintese, aberta));
   return blocos.get(registro);
 }
 
-function montarBloco(registro, sintese) {
+function montarBloco(registro, sintese, aberta) {
   const ferramentas = [
+    ["Segundo teste", montarSegundoTeste],
     ["Treinar perguntas", montarTreinar],
     ["Pré-teste", montarPreTeste],
     ["Mapa visual", montarMapa],
@@ -36,10 +39,8 @@ function montarBloco(registro, sintese) {
     const botao = criar("button", { type: "button", className: "mini" }, nome);
     botao.setAttribute("aria-expanded", "false");
     let painel = null;
-    botao.onclick = () => {
-      const abrir = botao.getAttribute("aria-expanded") !== "true";
+    const abrir = () => {
       abas.forEach((a) => a.fechar());
-      if (!abrir) return;
       if (!painel) {
         painel = montar(registro, sintese);
         painel.classList.add("ferramenta");
@@ -48,9 +49,11 @@ function montarBloco(registro, sintese) {
       painel.classList.remove("hidden");
       botao.setAttribute("aria-expanded", "true");
     };
+    botao.onclick = () => (botao.getAttribute("aria-expanded") === "true" ? abas.forEach((a) => a.fechar()) : abrir());
     barra.append(botao);
-    return { fechar() { painel?.classList.add("hidden"); botao.setAttribute("aria-expanded", "false"); } };
+    return { nome, abrir, fechar() { painel?.classList.add("hidden"); botao.setAttribute("aria-expanded", "false"); } };
   });
+  abas.find((a) => a.nome === aberta)?.abrir();
   return bloco;
 }
 
@@ -65,114 +68,64 @@ function textoDaSintese(registro, s) {
 /** O material guardado ou, na falta dele, resumo + conceitos. */
 const referencia = (registro, s) => registro.material_markdown?.trim() || textoDaSintese(registro, s);
 
-const chave = (registro) =>
-  registro.id && auth.currentUser ? `ciclapp.estudo.${auth.currentUser.uid}.${registro.id}` : null;
+// ── Testes ──────────────────────────────────────────────────────────────────
 
-function lembrar(registro) {
-  try { return JSON.parse(localStorage.getItem(chave(registro))) || {}; } catch { return {}; }
-}
-
-function guardar(registro, novo) {
-  const k = chave(registro);
-  if (!k) return;
-  try { localStorage.setItem(k, JSON.stringify({ ...lembrar(registro), ...novo })); } catch { /* segue sem guardar */ }
-}
-
-// ── Pré-teste ───────────────────────────────────────────────────────────────
-
-export function lerPerguntas(json) {
-  const perguntas = lista(json.perguntas).map((p) => ({
-    enunciado: String(p?.enunciado ?? "").trim(),
-    alternativas: lista(p?.alternativas).map((a) => String(a ?? "").trim()),
-    correta: p?.correta,
-    explicacao: String(p?.explicacao ?? "").trim(),
-  })).filter((p) => p.enunciado && p.alternativas.length >= 2 && p.alternativas.every(Boolean)
-    && Number.isInteger(p.correta) && p.correta >= 0 && p.correta < p.alternativas.length);
-  return perguntas.length ? perguntas : null;
-}
-
-function montarPreTeste(registro, s) {
+/** Painel de teste: quantidade, gerar, responder. `gerar(n)` devolve as perguntas. */
+function montarTeste(registro, s, { explicacao, sugerir, gerar }) {
   const [aviso, situacao] = linhaDeSituacao();
   const corpo = criar("div");
-  const painel = criar("div", {}, corpo, aviso);
 
   function inicio() {
-    const quantidade = criar("input", { type: "number", min: 1, max: 20, value: 5, style: "width:70px" });
-    const gerar = criar("button", { type: "button", className: "primary" }, "Gerar perguntas");
-    gerar.onclick = async () => {
-      gerar.disabled = quantidade.disabled = true;
+    const quantidade = campoDeQuantidade(sugerir);
+    const botao = criar("button", { type: "button", className: "primary" }, "Gerar perguntas");
+    botao.onclick = async () => {
+      botao.disabled = quantidade.campo.disabled = true;
       situacao("Gerando perguntas…");
       try {
-        const n = Math.min(20, Math.max(1, Math.round(Number(quantidade.value)) || 5));
-        const perguntas = await pedir(
-          { action: "quiz", referencia: referencia(registro, s).slice(0, MAX_REFERENCIA), quantidade: n }, lerPerguntas,
-        );
+        const perguntas = await gerar(quantidade.valor());
         situacao("");
-        responder(perguntas);
+        responderTeste(corpo, perguntas, {
+          aoFim(resultado) {
+            const errou = new Set(resultado.filter((r) => !r.acertou).map((r) => assuntoDe(r.pergunta)));
+            const acertou = resultado.filter((r) => r.acertou && r.pergunta.ponto).map((r) => r.pergunta.ponto);
+            mudarPontos(registro, s, { novos: [...errou], resolvidos: acertou.filter((p) => !errou.has(p)) });
+            return [criar("button", { type: "button", onclick: inicio }, "Fazer outro")];
+          },
+        });
       } catch (e) {
         situacao(e.message, true);
-        gerar.disabled = quantidade.disabled = false;
+        botao.disabled = quantidade.campo.disabled = false;
       }
     };
     corpo.replaceChildren(
-      criar("p", { className: "muted" }, "Perguntas de múltipla escolha sobre esta síntese. O placar não vai para as estatísticas do celular."),
-      criar("div", { className: "linha-acoes" }, criar("label", {}, "Quantidade ", quantidade), gerar),
+      criar("p", { className: "muted" }, explicacao()),
+      criar("div", { className: "linha-acoes" }, quantidade.elemento, botao),
     );
   }
 
-  function responder(perguntas) {
-    const nome = "alt-" + crypto.randomUUID();
-    const erradas = [];
-    let indice = 0;
-
-    function mostrar() {
-      const p = perguntas[indice];
-      const opcoes = p.alternativas.map((texto, i) => {
-        const radio = criar("input", { type: "radio", name: nome, value: i });
-        radio.onchange = () => { botao.disabled = false; };
-        return criar("label", { className: "alternativa" }, radio, criar("span", {}, `${LETRAS[i] ?? "-"}) ${texto}`));
-      });
-      const retorno = criar("div");
-      retorno.setAttribute("role", "status");
-      const botao = criar("button", { type: "button", className: "primary", disabled: true }, "Responder");
-      botao.onclick = () => {
-        const escolhida = opcoes.findIndex((o) => o.firstChild.checked);
-        const acertou = escolhida === p.correta;
-        if (!acertou) erradas.push(p);
-        opcoes.forEach((o) => { o.firstChild.disabled = true; });
-        opcoes[p.correta].classList.add("certa");
-        if (!acertou) opcoes[escolhida].classList.add("errada");
-        retorno.append(
-          criar("p", {}, criar("strong", {}, acertou ? "Certo!" : `A alternativa correta é a ${LETRAS[p.correta] ?? "marcada"}.`)),
-          p.explicacao ? criar("p", { className: "muted" }, p.explicacao) : "",
-        );
-        const ultima = indice === perguntas.length - 1;
-        botao.textContent = ultima ? "Ver placar" : "Próxima";
-        botao.onclick = () => { if (ultima) placar(); else { indice++; mostrar(); } };
-      };
-      corpo.replaceChildren(
-        criar("p", { className: "muted" }, `Pergunta ${indice + 1} de ${perguntas.length}`),
-        criar("strong", {}, p.enunciado), ...opcoes, retorno, botao,
-      );
-    }
-
-    function placar() {
-      const outro = criar("button", { type: "button", onclick: inicio }, "Fazer outro");
-      corpo.replaceChildren(
-        criar("p", {}, criar("strong", {}, `Você acertou ${perguntas.length - erradas.length} de ${perguntas.length}.`)),
-        ...(erradas.length ? [
-          criar("p", { className: "muted" }, "Para rever:"),
-          listaHtml(erradas.map((p) => `${p.enunciado} Resposta: ${p.alternativas[p.correta]}`)),
-        ] : []),
-        outro,
-      );
-    }
-    mostrar();
-  }
-
   inicio();
-  return painel;
+  return criar("div", {}, corpo, aviso);
 }
+
+const montarPreTeste = (registro, s) => montarTeste(registro, s, {
+  explicacao: () => "Perguntas de múltipla escolha sobre esta síntese. O que você errar entra no segundo teste. O placar não vai para as estatísticas do celular.",
+  sugerir: () => quantidadeSugerida(referencia(registro, s)),
+  gerar: (n) => pedirTeste(referencia(registro, s), n),
+});
+
+const montarSegundoTeste = (registro, s) => montarTeste(registro, s, {
+  explicacao() {
+    const n = pontosFracos(registro, s).length;
+    return n
+      ? `Metade das perguntas é só sobre o que você errou ou deixou de fora da explicação (${n === 1 ? "1 ponto" : `${n} pontos`}). A outra metade é sobre o texto todo.`
+      : "Você não tem pontos em aberto neste assunto, então as perguntas são sobre o texto todo.";
+  },
+  sugerir: () => quantidadeSugerida(referencia(registro, s), pontosFracos(registro, s).length),
+  gerar(n) {
+    const pontos = pontosFracos(registro, s);
+    return pontos.length ? pedirTesteMisto(referencia(registro, s), pontos, n) : pedirTeste(referencia(registro, s), n);
+  },
+});
 
 // ── Mapa visual ─────────────────────────────────────────────────────────────
 
@@ -301,6 +254,7 @@ function montarExplicar(registro, s) {
       const anteriores = coberturas();
       const antes = anteriores.at(-1)?.p;
       guardar(registro, { coberturas: [...anteriores, { p: c.percentual, d: Date.now() }].slice(-20) });
+      mudarPontos(registro, s, { novos: c.faltando });
       const comparacao = antes == null ? "" : ` Da última vez foram ${antes}%.`;
       resultado.append(
         criar("p", {}, criar("strong", {}, `Você cobriu cerca de ${c.percentual}% do conteúdo essencial.`), comparacao),
