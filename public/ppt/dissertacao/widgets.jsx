@@ -647,7 +647,7 @@ function ACVDiagram() {
 function UHPCBars() {
   const data = [
   { label: 'Concreto convencional', val: 35, range: '20—50 MPa', color: '#a8a293' },
-  { label: 'Concreto de alto desempenho (HPC)', val: 80, range: '60—100 MPa', color: '#5a8a6a' },
+  { label: 'Concreto de alto desempenho (HPC)', val: 80, range: '> 50—100 MPa', color: '#5a8a6a' },
   { label: 'UHPC', val: 150, range: '> 100 MPa', color: '#1f5a3a', highlight: true }];
 
   const max = 220;
@@ -657,7 +657,7 @@ function UHPCBars() {
       <div key={d.label}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
             <div style={{ fontFamily: 'Geist, sans-serif', fontSize: 24, fontWeight: d.highlight ? 600 : 400, color: d.highlight ? '#0f1410' : 'rgba(15,20,16,0.7)' }}>{d.label}</div>
-            <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 20, color: 'rgba(15,20,16,0.5)' }}>{d.range}</div>
+            <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 24, color: 'rgba(15,20,16,0.5)' }}>{d.range}</div>
           </div>
           <div style={{ position: 'relative', height: 56, background: 'rgba(15,20,16,0.05)' }}>
             <div style={{
@@ -675,10 +675,10 @@ function UHPCBars() {
         </div>
       )}
       <div style={{ display: 'flex', gap: 16, alignItems: 'center', borderTop: '1px solid rgba(15,20,16,0.14)', paddingTop: 20, marginTop: 12 }}>
-        <span style={{ padding: '4px 10px', background: '#0f1410', color: '#e8e5dd', fontFamily: 'JetBrains Mono, monospace', fontSize: 20, letterSpacing: '0.12em' }}>DURABILIDADE</span>
+        <span style={{ padding: '4px 10px', background: '#0f1410', color: '#e8e5dd', fontFamily: 'JetBrains Mono, monospace', fontSize: 24, letterSpacing: '0.12em' }}>DURABILIDADE</span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontFamily: 'Newsreader, serif', fontStyle: 'italic', fontSize: 26 }}>UHPC dura <strong style={{ color: '#1f5a3a', fontStyle: 'normal' }}>5×</strong> mais que o convencional.</span>
-          <span style={{ fontFamily: 'Newsreader, serif', fontStyle: 'italic', fontSize: 26 }}><strong style={{ color: '#1f5a3a', fontStyle: 'normal' }}>350 anos</strong> de vida útil no pilar de referência.</span>
+          <span style={{ fontFamily: 'Newsreader, serif', fontStyle: 'italic', fontSize: 26 }}>Projeção de cerca de <strong style={{ color: '#1f5a3a', fontStyle: 'normal' }}>350 anos</strong> (Rai; Wille, 2025):</span>
+          <span style={{ fontFamily: 'Newsreader, serif', fontStyle: 'italic', fontSize: 26 }}>possibilidade, e não premissa desta pesquisa.</span>
         </div>
       </div>
       <style>{`
@@ -961,109 +961,42 @@ function Gantt() {
 
 }
 /* ============================================================
-   11. RSL FLOW — fragment-stepped flowchart with meta-analysis reveal
+   11. RSL FLOW — cinco etapas, com a metanálise como etapa própria.
+   Números: v21 da dissertação (seções 3.1.7 e 4), F79 de 24/12/2026.
    ============================================================ */
+const RSL_STEPS = [
+  { name: 'Planejamento', text: 'Palavras-chave, strings de busca e bases de dados.', key: ['7 bases'] },
+  { name: 'Execução', text: 'Coleta dos trabalhos e seleção pelos critérios.', key: ['5.093 registros', '→ 466 estudos'] },
+  { name: 'Sumarização', text: 'Extração de resistência, CO₂eq e vida útil.', key: ['1.505 pares', '398 estudos'] },
+  { name: 'Metanálise', text: 'Modelo multinível que combina os estudos em uma estimativa.', key: ['principal:', '1.113 pares', '302 estudos'], meta: true },
+  { name: 'Apresentação', text: 'Resultados e discussão.', key: ['dissertação', 'página interativa'] },
+];
+
 function RSLFlow() {
-  const [step, , containerRef] = useFragmentNav(2);
-
-  const CARDS = [
-    { col: 3, num: '01', name: 'Planejamento',  text: 'Definição das palavras-chave iniciais, dos termos de busca (strings) e seleção dos bancos de dados.' },
-    { col: 5, num: '02', name: 'Execução',      text: 'Coleta dos trabalhos e aplicação dos critérios de inclusão e exclusão.' },
-    { col: 7, num: '03', name: 'Sumarização',   text: 'Avaliação e classificação completa dos artigos selecionados.' },
-    { col: 9, num: '04', name: 'Apresentação',  text: 'Elaboração do documento (neste estudo, a dissertação) com os resultados encontrados na revisão.' },
-  ];
-
-  const hideOuter = step >= 1;
-
   return (
-    <div ref={containerRef} style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+    <div className="rsl-flow">
+      <div className="rsl-bracket"></div>
+      <div className="rsl-bracket-label">EMPACOTAMENTO</div>
 
-      <div className="rsl-flow" style={{ flex: 1 }}>
-
-        {/* Bracket */}
-        <div className="rsl-bracket"></div>
-        <div className="rsl-bracket-label">EMPACOTAMENTO</div>
-
-        {/* Nodes + arrows */}
-        <div className="rsl-node terminus" style={{ gridColumn: 1 }}>INÍCIO</div>
-        <div className="rsl-arrow" style={{ gridColumn: 2 }}></div>
-        <div className="rsl-node step" style={{ gridColumn: 3 }}>PLANEJAMENTO</div>
-        <div className="rsl-arrow" style={{ gridColumn: 4 }}></div>
-        <div className="rsl-node step" style={{ gridColumn: 5 }}>EXECUÇÃO</div>
-        <div className="rsl-arrow" style={{ gridColumn: 6 }}></div>
-        <div className="rsl-node step" style={{ gridColumn: 7 }}>SUMARIZAÇÃO</div>
-        <div className="rsl-arrow" style={{ gridColumn: 8 }}></div>
-        <div className="rsl-node step" style={{ gridColumn: 9 }}>APRESENTAÇÃO DOS RESULTADOS</div>
-        <div className="rsl-arrow" style={{ gridColumn: 10 }}></div>
-        <div className="rsl-node terminus" style={{ gridColumn: 11 }}>FIM</div>
-
-        {/* Vertical tees — hide SUMAR + APRES when meta-analysis is shown */}
-        <div className="rsl-tee" style={{ gridColumn: 3 }}></div>
-        <div className="rsl-tee" style={{ gridColumn: 5 }}></div>
-        <div className="rsl-tee" style={{ gridColumn: 7, opacity: hideOuter ? 0 : 1, transition: 'opacity 0.3s' }}></div>
-        <div className="rsl-tee" style={{ gridColumn: 9, opacity: hideOuter ? 0 : 1, transition: 'opacity 0.3s' }}></div>
-
-        {/* Detail cards */}
-        {CARDS.map(c => (
-          <div key={c.col} className="rsl-card" style={{
-            gridColumn: c.col,
-            opacity: (hideOuter && (c.col === 7 || c.col === 9)) ? 0 : 1,
-            transition: 'opacity 0.3s',
-          }}>
-            <div className="rsl-card-hd">
-              <div className="rsl-card-num">{c.num}</div>
-              <div className="rsl-card-name">{c.name}</div>
-            </div>
-            <div className="rsl-card-text" style={{ fontSize: 24 }}>{c.text}</div>
+      {RSL_STEPS.map((s, i) => (
+        <React.Fragment key={s.name}>
+          {i > 0 && <div className="rsl-arrow" style={{ gridColumn: 2 * i }}></div>}
+          <div className={'rsl-step' + (s.meta ? ' meta' : '')} style={{ gridColumn: 2 * i + 1 }}>
+            <div className="rsl-num">{'0' + (i + 1)}</div>
+            <div className="rsl-name">{s.name}</div>
+            <div className="rsl-text">{s.text}</div>
+            <div className="rsl-key">{s.key.map((k) => <div key={k}>{k}</div>)}</div>
           </div>
-        ))}
+        </React.Fragment>
+      ))}
 
-        {/* Meta-analysis callout — revealed on step 1 */}
-        <div style={{
-          gridColumn: '7 / 10',
-          gridRow: '3 / 5',
-          zIndex: 5,
-          opacity: step >= 1 ? 1 : 0,
-          transform: step >= 1 ? 'translateY(0)' : 'translateY(14px)',
-          transition: 'opacity 0.4s ease 0.1s, transform 0.4s ease 0.1s',
-          background: 'var(--bg-dark)',
-          color: 'var(--bg-cream)',
-          padding: '22px 28px 26px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 14,
-          border: '2px solid var(--green-deep)',
-          margin: '0 14px',
-        }}>
-          <div style={{
-            fontFamily: 'JetBrains Mono, monospace',
-            fontSize: 24,
-            letterSpacing: '0.22em',
-            color: 'var(--green)',
-            fontWeight: 600,
-            textTransform: 'uppercase',
-            marginBottom: 2,
-          }}>META-ANÁLISE</div>
-          <p style={{
-            fontFamily: 'Geist, sans-serif',
-            fontSize: 24,
-            color: 'rgba(232,229,221,0.85)',
-            lineHeight: 1.5,
-            margin: 0,
-          }}>
-            Técnica estatística que <strong style={{ color: 'var(--bg-cream)', fontWeight: 600 }}>combina os resultados quantitativos de múltiplos estudos independentes</strong> para produzir uma estimativa síntese mais robusta do que qualquer estudo isolado — aplicada aqui entre a sumarização e a apresentação dos resultados.
-          </p>
+      <div className="rsl-repo">
+        <img src="assets/qr-github-rsl.svg" alt="QR code que abre o repositório da revisão no GitHub" />
+        <div>
+          <div className="rsl-repo-title">Dados, decisões e scripts abertos no GitHub.</div>
+          <div className="rsl-repo-url">github.com/kielima/<br />revisao-sistematica-literatura</div>
         </div>
-
       </div>
-
-      {/* Legend */}
-      <div className="rsl-legend">
-        <span><span className="swatch sw-term"></span>Marcos do processo</span>
-        <span><span className="swatch sw-step"></span>Etapa metodológica</span>
-        <span><span className="swatch sw-pkg"></span>Empacotamento — núcleo iterativo</span>
-      </div>
-
     </div>
   );
 }
