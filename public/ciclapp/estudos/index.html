@@ -13,12 +13,12 @@
   #nova-form label { font-size:14px; margin-top:6px; }
   #nova-form input[type=text], #nova-form textarea { width:100%; }
   #nova-form textarea { min-height:140px; resize:vertical; }
-  #nova-material-bloco { margin:6px 0; }
-  #nova-material-bloco label, #nova-arquivos { display:block; }
-  #nova-material-bloco summary { cursor:pointer; }
-  #nova-material-bloco > * + * { margin-top:8px; }
+  #nova-form h4 { margin:14px 0 0; }
+  #nova-form #nova-paginas { width:140px; }
+  #nova-teste .situacao:empty { display:none; }
   #nova-arquivos { max-width:100%; border:none; padding:0; }
-  #nova-situacao { margin:8px 0 0; }
+  /* Gruda no pé da tela: o formulário é longo e o aviso precisa ser visto de qualquer passo. */
+  #nova-situacao { margin:8px 0 0; padding:8px 0; position:sticky; bottom:0; background:var(--fundo); }
   #nova-situacao:empty { display:none; }
   button:disabled { opacity:.5; cursor:default; }
   .ferramentas { margin-top:14px; }
@@ -75,28 +75,33 @@
   <div class="container">
     <nav id="tag-nav" class="lateral"></nav>
     <main>
-      <section id="nova" aria-label="Nova síntese">
-        <button class="primary" id="nova-abrir">Nova síntese</button>
+      <section id="nova" aria-label="Estudar um assunto">
+        <button class="primary" id="nova-abrir">Estudar um assunto</button>
         <form id="nova-form" class="card hidden">
-          <h3>Nova síntese</h3>
-          <span class="muted">Explique o tema com as suas palavras. A IA devolve um resumo, as lacunas e perguntas de revisão.</span>
-          <label for="nova-tema">Tema</label>
+          <h3>Estudar um assunto</h3>
+          <label for="nova-tema">Assunto</label>
           <input type="text" id="nova-tema" autocomplete="off" />
+
+          <h4>1. Material</h4>
+          <span class="muted">Abra um PDF, escolha fotos das páginas ou cole o texto. Sem material, vá direto para a explicação.</span>
+          <label for="nova-arquivos">PDF, fotos ou arquivo de texto (.txt, .md)</label>
+          <input type="file" id="nova-arquivos" accept="application/pdf,.pdf,image/*,.txt,.md,text/plain" multiple />
+          <label for="nova-paginas">Páginas do PDF (vazio lê todas; exemplo: 10-25)</label>
+          <input type="text" id="nova-paginas" autocomplete="off" />
+          <label for="nova-material">Texto do material</label>
+          <textarea id="nova-material"></textarea>
+
+          <h4>2. Pré-teste</h4>
+          <span class="muted">A IA faz perguntas sobre o material antes de você estudar. O resultado mostra em que partes do texto prestar mais atenção.</span>
+          <div id="nova-teste"></div>
+
+          <h4>3. Explicação</h4>
+          <span class="muted">Leia o material e explique com as suas palavras. A IA compara com o texto original, mostra o que faltou e salva um resumo com perguntas de revisão. Depois disso, o segundo teste aparece na síntese salva.</span>
           <label for="nova-explicacao">Sua explicação</label>
           <textarea id="nova-explicacao"></textarea>
           <div id="nova-ditado"></div>
-          <details id="nova-material-bloco">
-            <summary>Material de apoio (opcional)</summary>
-            <p class="muted">Com o material, a IA também mostra quanto dele a sua explicação cobriu. Cole o texto, abra um PDF ou escolha fotos das páginas.</p>
-            <label for="nova-paginas">Páginas do PDF (vazio lê todas; exemplo: 10-25)</label>
-            <input type="text" id="nova-paginas" autocomplete="off" style="width:140px" />
-            <label for="nova-arquivos">PDF, fotos ou arquivo de texto (.txt, .md)</label>
-            <input type="file" id="nova-arquivos" accept="application/pdf,.pdf,image/*,.txt,.md,text/plain" multiple />
-            <label for="nova-material">Texto do material</label>
-            <textarea id="nova-material"></textarea>
-          </details>
           <div class="linha-acoes">
-            <button class="primary" id="nova-gerar">Gerar síntese</button>
+            <button class="primary" id="nova-gerar">Comparar e salvar</button>
             <button type="button" id="nova-fechar">Fechar</button>
           </div>
         </form>
@@ -120,14 +125,16 @@
 
   let allRecords = [];
   let selectedTag = null;
+  let recemCriado = null; // nasce com o segundo teste aberto
 
   iniciarNova((record) => {
     // Entra na lista na hora, sem depender de um novo carregamento.
     allRecords = [record, ...allRecords];
     selectedTag = null;
+    recemCriado = record;
     renderTagNav();
     renderContent();
-    $("content").firstElementChild?.scrollIntoView({ block: "center" });
+    $("content").firstElementChild?.scrollIntoView({ block: "start" });
   });
   iniciarLogin({
     aoEntrar: (user) => { abrirRascunho(user.uid); abrirPreTeste(); loadRecords(); },
@@ -141,6 +148,7 @@
       allRecords = data || [];
       renderTagNav();
       renderContent();
+      if (!allRecords.length) $("nova-abrir").click(); // primeira vez: mostra por onde começar
     } catch (e) {
       $("content").innerHTML = "<p class='erro'>" + escapeHtml(e.message) + "</p>";
     }
@@ -171,7 +179,7 @@
     const main = $("content");
     const list = selectedTag ? allRecords.filter((r) => (r.tags || []).includes(selectedTag)) : allRecords;
     if (list.length === 0) {
-      main.innerHTML = "<p class='muted'>Nenhum conteúdo gerado ainda.</p>";
+      main.innerHTML = "<p class='muted'>Nada salvo ainda. O que você estudar aqui em cima aparece nesta lista, com o segundo teste e as outras ferramentas.</p>";
       return;
     }
     main.innerHTML = "";
@@ -264,7 +272,7 @@
       figuras.append(details);
     });
 
-    if (parsed?.resumo) card.appendChild(blocoDeFerramentas(record, parsed));
+    if (parsed?.resumo) card.appendChild(blocoDeFerramentas(record, parsed, record === recemCriado ? "Segundo teste" : undefined));
 
     const tagsWrap = document.createElement("div");
     tagsWrap.style.marginTop = "10px";

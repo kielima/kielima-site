@@ -1,5 +1,5 @@
 // Botão "Gravar" com transcrição: grava, manda ao servidor e devolve o texto falado.
-// Usado em "Nova síntese" e em "Explicar em voz alta".
+// Usado em "Estudar um assunto" e em "Explicar em voz alta".
 import { criar } from "../comum.js";
 import { chamar, paraBase64 } from "./ia.js";
 import { gravar, podeGravar, microfoneBloqueadoNoSite, LIMITE_MINUTOS } from "./gravador.js";

@@ -1,12 +1,16 @@
-// "Nova síntese": a Síntese falada do app, no site. A explicação pode ser escrita ou
-// gravada, com material de apoio opcional (texto colado, PDF, .txt/.md ou foto de página).
+// "Estudar um assunto": material (texto colado, PDF, .txt/.md ou foto de página), pré-teste
+// sobre ele e a Síntese falada do app, com a explicação escrita ou gravada. Material e pré-teste
+// são opcionais.
 // A generate-review devolve resumo, perguntas e tags e já guarda em study_generations,
 // que é de onde a página Estudos lê.
-import { $ } from "../comum.js";
-import { chamar, ErroDeConexao } from "./ia.js";
+import { $, criar } from "../comum.js";
+import { chamar, ErroDeConexao, lerJson } from "./ia.js";
 import { lerMaterial } from "./material.js";
 import { guardarImagens, lerImagens } from "./imagens.js";
 import { criarDitado } from "./ditado.js";
+import { mudarPontos } from "./memoria.js";
+import { linhaDeSituacao } from "./pecas.js";
+import { assuntoDe, campoDeQuantidade, pedirTeste, quantidadeSugerida, responderTeste } from "./questionario.js";
 
 const MATERIAL_LONGO = 200_000; // letras (~50 mil tokens): acima disso, avisa
 const CAMPOS = ["nova-tema", "nova-explicacao", "nova-material"];
@@ -14,6 +18,8 @@ const CAMPOS = ["nova-tema", "nova-explicacao", "nova-material"];
 let chaveRascunho = null;
 let ditado = null;
 let figuras = [];  // recortadas do material; ficam como "rascunho" até a síntese ter id
+let teste = null;  // pré-teste do rascunho: { perguntas, respostas }
+let quantidade = null;
 let ocupado = false;
 let aoCriar = () => {};
 
@@ -30,12 +36,15 @@ export function iniciarNova(criada) {
     aoMudar: atualizar,
   });
   $("nova-ditado").replaceWith(ditado.elemento);
+  quantidade = campoDeQuantidade(() => quantidadeSugerida($("nova-material").value));
   $("nova-arquivos").addEventListener("change", (e) => {
     const arquivos = [...e.target.files];
     e.target.value = "";
     lerArquivos(arquivos);
   });
   $("nova-form").addEventListener("submit", (e) => { e.preventDefault(); gerar(); });
+  // Enter num campo curto não pode disparar o pedido à IA; só os botões disparam.
+  $("nova-form").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault(); });
   CAMPOS.forEach((id) => $(id).addEventListener("input", () => { salvarRascunho(); atualizar(); }));
   addEventListener("beforeunload", (e) => { if (ocupado) e.preventDefault(); });
   atualizar();
@@ -52,7 +61,8 @@ export function abrirRascunho(uid) {
     // Só se ainda for a mesma conta e nenhuma figura nova tiver chegado antes.
     if (chaveRascunho === "ciclapp.novaSintese." + uid && !figuras.length) figuras = guardadas;
   });
-  if ($("nova-material").value) $("nova-material-bloco").open = true;
+  teste = Array.isArray(rascunho.teste?.perguntas) ? rascunho.teste : null;
+  desenharTeste();
   mostrarFormulario(CAMPOS.some((id) => $(id).value));
   atualizar();
 }
@@ -62,6 +72,8 @@ export function fecharNova() {
   chaveRascunho = null;
   CAMPOS.forEach((id) => { $(id).value = ""; });
   figuras = [];
+  teste = null;
+  desenharTeste();
   situacao("");
   atualizar();
 }
@@ -70,7 +82,7 @@ function salvarRascunho() {
   if (!chaveRascunho) return;
   try {
     const valores = Object.fromEntries(CAMPOS.map((id) => [id, $(id).value]));
-    if (Object.values(valores).some(Boolean)) localStorage.setItem(chaveRascunho, JSON.stringify(valores));
+    if (teste || Object.values(valores).some(Boolean)) localStorage.setItem(chaveRascunho, JSON.stringify({ ...valores, teste }));
     else localStorage.removeItem(chaveRascunho);
   } catch { /* sem espaço ou bloqueado: segue sem rascunho */ }
 }
@@ -89,6 +101,9 @@ function atualizar() {
   const gravando = ditado.gravando || ditado.transcrevendo;
   $("nova-arquivos").disabled = ocupado || gravando;
   $("nova-fechar").disabled = ocupado || gravando;
+  quantidade.atualizar();
+  const gerarTeste = $("nova-teste").querySelector(".gerar");
+  if (gerarTeste) gerarTeste.disabled = ocupado || gravando || !$("nova-material").value.trim();
   // Durante um pedido os textos ficam travados, para nada digitado se perder quando ele termina.
   CAMPOS.forEach((id) => { $(id).readOnly = ocupado; });
   $("nova-gerar").disabled = ocupado || gravando || !$("nova-tema").value.trim() || !$("nova-explicacao").value.trim();
@@ -142,9 +157,43 @@ async function lerArquivos(arquivos) {
     if (falhas.length) situacao("Não consegui ler tudo. " + falhas.join(" "), true);
     else if (tamanho > MATERIAL_LONGO) {
       situacao(`Material pronto, mas é longo (${Math.round(tamanho / 1000)} mil letras): gerar vai demorar e custar mais. Se der, deixe só as páginas do tema.`);
-    } else situacao("Material pronto. Confira o texto antes de gerar.");
+    } else situacao("Material pronto. Confira o texto e faça o pré-teste, se quiser.");
   });
 }
+
+/** Passo 2: o botão de gerar, ou o pré-teste em andamento (que sobrevive a recarregar). */
+function desenharTeste() {
+  const corpo = criar("div");
+  const [aviso, avisar] = linhaDeSituacao();
+  if (teste) {
+    responderTeste(corpo, teste.perguntas, {
+      respostas: teste.respostas,
+      aoResponder: (respostas) => { teste.respostas = respostas; salvarRascunho(); },
+      aoFim: () => [criar("button", {
+        type: "button", className: "mini",
+        onclick: () => { teste = null; salvarRascunho(); desenharTeste(); atualizar(); },
+      }, "Fazer outro pré-teste")],
+    });
+  } else {
+    const botao = criar("button", { type: "button", className: "primary gerar" }, "Gerar pré-teste");
+    botao.onclick = () => ocupar(async () => {
+      avisar("Gerando as perguntas do pré-teste…");
+      try {
+        teste = { perguntas: await pedirTeste($("nova-material").value.trim(), quantidade.valor()), respostas: [] };
+        salvarRascunho();
+        desenharTeste();
+      } catch (e) {
+        avisar(e.message, true);
+      }
+    });
+    corpo.append(criar("div", { className: "linha-acoes" }, quantidade.elemento, botao));
+  }
+  $("nova-teste").replaceChildren(corpo, aviso);
+}
+
+/** Assuntos errados no pré-teste, que viram pontos fracos da síntese. */
+const errosDoTeste = () => (teste?.perguntas ?? [])
+  .filter((p, i) => teste.respostas[i] != null && teste.respostas[i] !== p.correta).map(assuntoDe);
 
 async function gerar() {
   const tema = $("nova-tema").value.trim();
@@ -152,12 +201,20 @@ async function gerar() {
   const materialMarkdown = $("nova-material").value.trim();
   if (ditado.gravando || ditado.transcrevendo || !tema || !transcricao) return;
   await ocupar(async () => {
-    situacao("Gerando resumo e perguntas… pode levar um ou dois minutos.");
+    situacao("Comparando com o material e gerando o resumo… pode levar um ou dois minutos.");
     try {
       const { data, id, tags } = await chamar("POST", {
         tema, transcricao, ...(materialMarkdown && { materialMarkdown }),
       });
+      const registro = {
+        id, tema, response_json: data, tags: tags || [], material_markdown: materialMarkdown || null,
+        created_at: new Date().toISOString(),
+      };
       if (id) {
+        const erros = errosDoTeste();
+        if (erros.length) mudarPontos(registro, lerJson(data) || {}, { novos: erros });
+        teste = null;
+        desenharTeste();
         CAMPOS.forEach((c) => { $(c).value = ""; });
         salvarRascunho();
         // Se a pessoa apagou a linha da figura, ela não interessa mais.
@@ -165,17 +222,13 @@ async function gerar() {
         figuras = [];
         if (usadas.length) await guardarImagens("figuras", id, usadas).catch(() => {});
         guardarImagens("figuras", "rascunho", []).catch(() => {});
-        $("nova-material-bloco").open = false;
         mostrarFormulario(false);
-        situacao("Síntese criada e salva.");
+        situacao("Pronto e salvo. Veja abaixo o que faltou na explicação e faça o segundo teste.");
       } else {
         // A IA respondeu, mas o banco não gravou: mantém o rascunho para não perder nada.
         situacao("A síntese foi gerada, mas não ficou salva na nuvem. Copie o que precisar antes de sair desta página.", true);
       }
-      aoCriar({
-        id, tema, response_json: data, tags: tags || [], material_markdown: materialMarkdown || null,
-        created_at: new Date().toISOString(),
-      });
+      aoCriar(registro);
     } catch (e) {
       situacao(e instanceof ErroDeConexao
         ? `${e.message} A síntese pode ter sido salva mesmo assim: recarregue a página e veja a lista antes de gerar de novo. Seu texto continua guardado.`
