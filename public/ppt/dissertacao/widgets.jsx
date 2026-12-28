@@ -647,7 +647,7 @@ function ACVDiagram() {
 function UHPCBars() {
   const data = [
   { label: 'Concreto convencional', val: 35, range: '20—50 MPa', color: '#a8a293' },
-  { label: 'Concreto de alto desempenho (HPC)', val: 80, range: '60—100 MPa', color: '#5a8a6a' },
+  { label: 'Concreto de alto desempenho (HPC)', val: 80, range: '> 50—100 MPa', color: '#5a8a6a' },
   { label: 'UHPC', val: 150, range: '> 100 MPa', color: '#1f5a3a', highlight: true }];
 
   const max = 220;
@@ -657,7 +657,7 @@ function UHPCBars() {
       <div key={d.label}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
             <div style={{ fontFamily: 'Geist, sans-serif', fontSize: 24, fontWeight: d.highlight ? 600 : 400, color: d.highlight ? '#0f1410' : 'rgba(15,20,16,0.7)' }}>{d.label}</div>
-            <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 20, color: 'rgba(15,20,16,0.5)' }}>{d.range}</div>
+            <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 24, color: 'rgba(15,20,16,0.5)' }}>{d.range}</div>
           </div>
           <div style={{ position: 'relative', height: 56, background: 'rgba(15,20,16,0.05)' }}>
             <div style={{
@@ -675,10 +675,10 @@ function UHPCBars() {
         </div>
       )}
       <div style={{ display: 'flex', gap: 16, alignItems: 'center', borderTop: '1px solid rgba(15,20,16,0.14)', paddingTop: 20, marginTop: 12 }}>
-        <span style={{ padding: '4px 10px', background: '#0f1410', color: '#e8e5dd', fontFamily: 'JetBrains Mono, monospace', fontSize: 20, letterSpacing: '0.12em' }}>DURABILIDADE</span>
+        <span style={{ padding: '4px 10px', background: '#0f1410', color: '#e8e5dd', fontFamily: 'JetBrains Mono, monospace', fontSize: 24, letterSpacing: '0.12em' }}>DURABILIDADE</span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontFamily: 'Newsreader, serif', fontStyle: 'italic', fontSize: 26 }}>UHPC dura <strong style={{ color: '#1f5a3a', fontStyle: 'normal' }}>5×</strong> mais que o convencional.</span>
-          <span style={{ fontFamily: 'Newsreader, serif', fontStyle: 'italic', fontSize: 26 }}><strong style={{ color: '#1f5a3a', fontStyle: 'normal' }}>350 anos</strong> de vida útil no pilar de referência.</span>
+          <span style={{ fontFamily: 'Newsreader, serif', fontStyle: 'italic', fontSize: 26 }}>Projeção de cerca de <strong style={{ color: '#1f5a3a', fontStyle: 'normal' }}>350 anos</strong> (Rai; Wille, 2025):</span>
+          <span style={{ fontFamily: 'Newsreader, serif', fontStyle: 'italic', fontSize: 26 }}>possibilidade, e não premissa desta pesquisa.</span>
         </div>
       </div>
       <style>{`
